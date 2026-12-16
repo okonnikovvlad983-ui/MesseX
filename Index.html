@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MesseX</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#10131c;color:white;
+ font-family:-apple-system,BlinkMacSystemFont,Arial;
+}
+header{
+ padding:22px;text-align:center;
+ background:#191e2b;font-size:27px;font-weight:800;
+ color:#8b9cff;
+}
+main{max-width:500px;margin:auto;padding:18px}
+.card{
+ background:#1b2130;padding:20px;
+ border-radius:20px;margin-top:18px;
+}
+input{
+ width:100%;padding:15px;margin:7px 0;
+ border:1px solid #343d52;border-radius:12px;
+ background:#111725;color:white;font-size:16px;
+}
+button{
+ width:100%;padding:15px;margin-top:10px;
+ border:0;border-radius:12px;
+ background:#7185ff;color:white;
+ font-size:16px;font-weight:bold;
+}
+.secondary{background:#343d52}
+#chat{display:none}
+#messages{
+ height:52vh;overflow-y:auto;
+ display:flex;flex-direction:column;gap:10px;
+}
+.msg{
+ background:#293247;padding:12px 14px;
+ border-radius:14px;overflow-wrap:anywhere;
+}
+.msg b{color:#9eafff}
+.msg small{display:block;color:#9da8bd;margin-top:5px}
+#sendrow{display:flex;gap:8px;margin-top:12px}
+#sendrow input{margin:0;min-width:0}
+#sendrow button{width:75px;margin:0}
+#status{color:#aab4ca;text-align:center}
+</style>
+</head>
+<body>
+
+<header>✦ MesseX</header>
+<main>
+
+<div class="card" id="auth">
+ <h2 id="authTitle">Вход в MesseX</h2>
+ <input id="name" placeholder="Твоё имя" style="display:none">
+ <input id="email" type="email" placeholder="Электронная почта">
+ <input id="password" type="password" placeholder="Пароль">
+ <button id="login">Войти</button>
+ <button id="register" class="secondary">Создать аккаунт</button>
+ <p id="status"></p>
+</div>
+
+<div class="card" id="chat">
+ <div style="display:flex;justify-content:space-between;align-items:center">
+  <h2>Общий чат</h2>
+  <button id="logout" class="secondary" style="width:auto;margin:0;padding:10px">Выйти</button>
+ </div>
+ <div id="messages"></div>
+ <div id="sendrow">
+  <input id="message" placeholder="Написать сообщение...">
+  <button id="send">➤</button>
+ </div>
+ <p id="chatStatus"></p>
+</div>
+
+</main>
+
+<script type="module">
+import {initializeApp} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {
+ getAuth,onAuthStateChanged,
+ createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,
+ signOut,setPersistence,browserLocalPersistence,
+ updateProfile
+} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+ getDatabase,ref,push,onValue,
+ query,orderByChild,limitToLast
+} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyCYGReMmNez1O47AQ8G3hN08w4bwClSzc",
+ authDomain: "messex-a4bf2.firebaseapp.com",
+ databaseURL: "https://messex-a4bf2-default-rtdb.firebaseio.com",
+ projectId: "messex-a4bf2",
+ storageBucket: "messex-a4bf2.firebasestorage.app",
+ messagingSenderId: "257810980528",
+ appId: "1:257810980528:web:9ed4b09fe44e51cceb2575",
+ measurementId: "G-4YX79JY7Z2"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getDatabase(app);
+
+const $=id=>document.getElementById(id);
+
+await setPersistence(auth,browserLocalPersistence);
+
+$("register").onclick=async()=>{
+ try{
+  const name=$("name").value.trim();
+  const email=$("email").value.trim();
+  const password=$("password").value;
+  if(!name) throw Error("Введи своё имя");
+  const result=await createUserWithEmailAndPassword(auth,email,password);
+  await updateProfile(result.user,{displayName:name});
+  $("status").textContent="Аккаунт создан!";
+ }catch(e){$("status").textContent=e.message}
+};
+
+$("login").onclick=async()=>{
+ try{
+  await signInWithEmailAndPassword(
+   auth,$("email").value.trim(),$("password").value
+  );
+  $("status").textContent="";
+ }catch(e){$("status").textContent=e.message}
+};
+
+$("logout").onclick=()=>signOut(auth);
+
+let stopMessages=null;
+
+onAuthStateChanged(auth,user=>{
+ $("auth").style.display=user?"none":"block";
+ $("chat").style.display=user?"block":"none";
+
+ if(stopMessages){stopMessages();stopMessages=null}
+ if(!user)return;
+
+ const messagesQuery=query(
+  ref(db,"messages"),
+  orderByChild("createdAt"),
+  limitToLast(100)
+ );
+
+ stopMessages=onValue(messagesQuery,snapshot=>{
+  const box=$("messages");
+  box.replaceChildren();
+
+  snapshot.forEach(child=>{
+   const data=child.val();
+   const item=document.createElement("div");
+   item.className="msg";
+
+   const author=document.createElement("b");
+   author.textContent=data.name||"Пользователь";
+
+   const content=document.createElement("div");
+   content.textContent=data.text||"";
+
+   const time=document.createElement("small");
+   time.textContent=data.createdAt
+    ?new Date(data.createdAt).toLocaleString()
+    :"";
+
+   item.append(author,content,time);
+   box.appendChild(item);
+  });
+
+  box.scrollTop=box.scrollHeight;
+ },error=>{
+  $("chatStatus").textContent=error.message;
+ });
+});
+
+async function sendMessage(){
+ const user=auth.currentUser;
+ const text=$("message").value.trim();
+ if(!user||!text)return;
+
+ $("send").disabled=true;
+ try{
+  await push(ref(db,"messages"),{
+   uid:user.uid,
+   name:user.displayName||user.email.split("@")[0],
+   text:text.slice(0,1000),
+   createdAt:Date.now()
+  });
+  $("message").value="";
+  $("chatStatus").textContent="";
+ }catch(e){
+  $("chatStatus").textContent=e.message;
+ }
+ $("send").disabled=false;
+}
+
+$("send").onclick=sendMessage;
+$("message").addEventListener("keydown",e=>{
+ if(e.key==="Enter")sendMessage();
+});
+
+$("register").addEventListener("click",()=>{
+ $("status").textContent="";
+});
+$("authTitle").textContent="Вход в MesseX";
+$("name").style.display="block";
+$("name").placeholder="Твоё имя (для регистрации)";
+</script>
+</body>
+</html>
