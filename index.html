@@ -1,6 +1,229 @@
-Dydap.
-Не авторизован
-Добро пожаловать в Dydap
-Твои друзья. Твои сообщения. Всё в одном месте.
-Создать аккаунт Войти в аккаунт
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>Dydap 3.0</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0b1020;--surface:#111a2d;--card:#17233a;--card2:#1d2b45;--blue:#6688ff;--blue2:#4268e8;--text:#f4f6ff;--muted:#8796b3;--border:#263653}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,input{font:inherit}button{border:0;cursor:pointer}
+#app{max-width:650px;min-height:100vh;margin:auto;background:var(--bg);padding-bottom:25px}
+header{position:sticky;top:0;z-index:5;padding:15px 18px;background:rgba(17,26,45,.96);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;backdrop-filter:blur(15px)}
+.logo{font-size:25px;font-weight:900;letter-spacing:-1px;color:#829cff}.logo span{color:white}
+main{padding:13px}.panel{background:var(--surface);border:1px solid var(--border);padding:14px;border-radius:17px;margin:10px 0}
+h2{font-size:19px;margin:17px 3px 12px;letter-spacing:-.3px}p{line-height:1.45}.muted{color:var(--muted);font-size:12px}
+input{width:100%;padding:13px;border:1px solid var(--border);border-radius:12px;background:#0d1629;color:white;margin:5px 0;outline:none;font-size:14px}
+input:focus{border-color:var(--blue)}
+button.primary{background:linear-gradient(135deg,var(--blue),var(--blue2));color:white;padding:12px 15px;border-radius:12px;font-weight:750}
+button.secondary{background:var(--card2);color:#e4eaff;padding:10px 13px;border-radius:11px}
+button.small{background:#263c70;color:#dce5ff;padding:9px 12px;border-radius:10px;font-size:12px;font-weight:650}
+.hidden{display:none!important}.row{display:flex;gap:8px;align-items:center}.row input{flex:1;min-width:0}
+.tabs{display:flex;gap:7px;margin:15px 0;padding:5px;background:var(--surface);border:1px solid var(--border);border-radius:13px}
+.tabs button{flex:1;background:transparent;color:var(--muted);padding:10px 5px;border-radius:9px;font-size:12px;font-weight:700}
+.tabs button.active{background:var(--blue2);color:white}
+.item{padding:10px 11px;background:var(--surface);border:1px solid var(--border);border-radius:13px;margin:7px 0;display:flex;align-items:center;justify-content:space-between;gap:9px}
+.user{display:flex;align-items:center;gap:10px;min-width:0}.user b{font-size:13px;overflow-wrap:anywhere}
+.avatar{width:39px;height:39px;border-radius:14px;background:linear-gradient(135deg,#7998ff,#405fcb);display:grid;place-items:center;font-weight:850;font-size:15px;flex-shrink:0;color:white}
+#myAvatar{width:43px;height:43px}
+#messages{height:48vh;min-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px 2px;scroll-behavior:smooth}
+.msg{background:#1c2a43;padding:8px 10px;border-radius:12px 12px 12px 4px;max-width:86%;align-self:flex-start;overflow-wrap:anywhere;white-space:pre-wrap;font-size:13px;line-height:1.4;border:1px solid #2b3b58}
+.msg.mine{background:#3859b7;border-color:#4b6dd0;align-self:flex-end;border-radius:12px 12px 4px 12px}
+.msg small{display:block;color:#c1d0f7;font-size:10px;margin-bottom:3px;font-weight:650}
+.msg .replyQuote{padding:6px 8px;margin:2px 0 7px;border-left:3px solid #9db2ff;background:#101b34;border-radius:6px;color:#dbe4ff;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg .msgActions{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.msgActions button,.reaction{background:rgba(8,15,30,.28);color:#eef2ff;border:1px solid rgba(220,230,255,.15);border-radius:9px;padding:4px 7px;font-size:11px}
+.reactions{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.reaction.active{background:#829cff;color:#10182b;border-color:#b9c8ff}
+#chatTitle{display:flex;align-items:center;gap:10px}#friendName{font-size:14px}
+#chatError,#error{color:#ff8585;font-size:12px}
+#messageInput{margin:0}#send{width:44px;height:44px;padding:0;flex-shrink:0;font-size:19px}
+#chat .panel{margin-top:5px}#auth .panel{margin-top:35px}#auth h2{font-size:23px;margin:5px 0}#auth .muted{line-height:1.5}
+#friendsList,#requestsList,#searchResults{padding-bottom:10px}
+.empty{text-align:center;padding:25px 12px;color:var(--muted);background:var(--surface);border:1px dashed var(--border);border-radius:14px;font-size:13px}
+#replyBar{display:flex;align-items:center;gap:8px;background:#172746;border:1px solid #405b91;border-radius:11px;padding:8px 10px;margin:7px 0}
+#replyBar .replyText{flex:1;min-width:0;font-size:11px;color:#dce5ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wallet{display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(135deg,#28375c,#17233a);border:1px solid #536ba7;border-radius:14px;padding:12px;margin:10px 0}
+.starCount{font-size:20px;font-weight:850;color:#ffdc75}
+.giftGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gift{background:#1a2943;border:1px solid #34496d;border-radius:13px;padding:12px;text-align:center}
+.gift .emoji{font-size:30px}.gift b{display:block;font-size:13px;margin:5px 0}.gift small{color:#ffdc75}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#25395f;color:white;padding:11px 16px;border-radius:12px;z-index:20;box-shadow:0 8px 30px #0008;font-size:13px;max-width:90%;text-align:center}
+@media(min-width:600px){main{padding:20px}#messages{height:55vh}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div class="logo">Dydap<span>.</span></div><div id="status" class="muted">Не авторизован</div></header>
+<main>
+<section id="auth"><div class="panel">
+<h2>Добро пожаловать в Dydap</h2><p class="muted">Твои друзья. Твои сообщения. Всё в одном месте.</p>
+<input id="email" type="email" placeholder="Электронная почта">
+<input id="password" type="password" placeholder="Пароль">
+<input id="nickname" placeholder="Твой никнейм">
+<button class="primary" id="register" style="width:100%;margin-top:8px">Создать аккаунт</button>
+<button class="secondary" id="login" style="width:100%;margin-top:8px">Войти в аккаунт</button>
+<p id="authError" class="muted"></p></div></section>
 
+<section id="messenger" class="hidden">
+<div class="panel"><div class="row"><div class="avatar" id="myAvatar">D</div><div style="flex:1;min-width:0"><b id="myName">Пользователь</b><div class="muted">Мой профиль · Dydap 3.0</div></div><button class="secondary" id="logout">Выйти</button></div></div>
+<div class="wallet"><div><div class="muted">Мои Dydap Stars</div><div class="starCount">⭐ <span id="starBalance">0</span></div></div><button class="small" id="openGifts">Подарки 🎁</button></div>
+<div class="tabs">
+<button class="active" data-tab="friends">Друзья</button><button data-tab="search">Поиск</button><button data-tab="requests">Заявки</button><button data-tab="gifts">Подарки</button>
+</div>
+<section id="friendsTab"><h2>Мои друзья</h2><div id="friendsList" class="muted">Загрузка...</div></section>
+<section id="searchTab" class="hidden"><h2>Поиск людей</h2><input id="searchInput" placeholder="Введи никнейм"><div id="searchResults"></div></section>
+<section id="requestsTab" class="hidden"><h2>Заявки в друзья</h2><div id="requestsList"></div></section>
+<section id="giftsTab" class="hidden">
+<h2>Мои подарки</h2><div class="panel"><div class="muted">Каталог подарков</div><p class="muted">Выбери подарок и отправь его другу. Стоимость списывается со звёзд.</p><div id="giftCatalog" class="giftGrid"></div></div>
+<h2>Коллекция</h2><div id="myGifts"></div>
+<h2>История звёзд</h2><div id="starHistory"></div>
+</section>
+<section id="chat" class="hidden">
+<div class="panel"><div id="chatTitle"><button class="secondary" id="back">←</button><div class="avatar" id="friendAvatar">?</div><div><b id="friendName">Чат</b><div class="muted">Личные сообщения</div></div><button class="small" id="sendStars" style="margin-left:auto">⭐</button><button class="small" id="sendGift">🎁</button></div></div>
+<div id="messages"></div><p id="chatError"></p>
+<div id="replyBar" class="hidden"><div class="replyText" id="replyPreview"></div><button class="secondary" id="cancelReply">✕</button></div>
+<div class="row"><input id="messageInput" placeholder="Сообщение..." maxlength="2000"><button class="primary" id="send">➤</button></div>
+</section>
+</section>
+</main></div>
+<div id="toast" class="hidden"></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {getDatabase,ref,set,get,push,onValue,update} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-functions.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyCYGReMmNez1O47AQG8w3hN08w4bwClSzc",
+ authDomain:"messex-a4bf2.firebaseapp.com",
+ databaseURL:"https://messex-a4bf2-default-rtdb.firebaseio.com",
+ projectId:"messex-a4bf2",
+ storageBucket:"messex-a4bf2.firebasestorage.app",
+ messagingSenderId:"257810980528",
+ appId:"1:257810980528:web:9ed4b09fe44e51cceb2575",
+ measurementId:"G-4YX79JY7Z2"
+};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),functions=getFunctions(app),$=id=>document.getElementById(id);
+const transferStarsCall=httpsCallable(functions,"transferStars");
+const sendGiftCall=httpsCallable(functions,"sendGift");
+let me=null,friend=null,chatId=null,stopMessages=null,stopFriends=null,stopRequests=null,stopWallet=null,stopGifts=null,stopHistory=null,pendingNickname="",replyTarget=null,toastTimer=null;
+const giftItems=[
+ {id:"rose",emoji:"🌹",name:"Роза",price:5},{id:"heart",emoji:"💝",name:"Сердце",price:10},
+ {id:"teddy",emoji:"🧸",name:"Мишка",price:25},{id:"cake",emoji:"🎂",name:"Торт",price:35},
+ {id:"crown",emoji:"👑",name:"Корона",price:75},{id:"rocket",emoji:"🚀",name:"Ракета",price:100}
+];
+const reactionSet=["❤️","😂","🔥","👍","😮","👏"];
+function show(id){$(id).classList.remove("hidden")}function hide(id){$(id).classList.add("hidden")}
+function clean(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function initials(name){return (name||"D").slice(0,1).toUpperCase()}
+function errorText(e){console.error(e);return e?.code==="PERMISSION_DENIED"?"Firebase запретил действие. Проверь Rules.":e?.message||"Неизвестная ошибка"}
+function empty(t){return `<div class="empty">${clean(t)}</div>`}
+function toast(t){$("toast").textContent=t;show("toast");clearTimeout(toastTimer);toastTimer=setTimeout(()=>hide("toast"),2400)}
+function stopAll(){[stopMessages,stopFriends,stopRequests,stopWallet,stopGifts,stopHistory].forEach(fn=>{if(fn)fn()});stopMessages=stopFriends=stopRequests=stopWallet=stopGifts=stopHistory=null}
+$("register").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value,nickname=$("nickname").value.trim();if(!email||!password||!nickname){$("authError").textContent="Заполни все поля.";return}try{pendingNickname=nickname;await createUserWithEmailAndPassword(auth,email,password)}catch(e){$("authError").textContent=errorText(e);pendingNickname=""}};
+$("login").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){$("authError").textContent=errorText(e)}};
+$("logout").onclick=()=>signOut(auth);
+
+onAuthStateChanged(auth,async user=>{
+ stopAll();if(!user){me=null;hide("messenger");show("auth");$("status").textContent="Не авторизован";return}
+ me=user;
+ try{
+  const profileRef=ref(db,"users/"+me.uid);let snap=await get(profileRef);
+  if(!snap.exists()){await set(profileRef,{uid:me.uid,nickname:pendingNickname||user.email?.split("@")[0]||"Пользователь",createdAt:Date.now()});snap=await get(profileRef)}
+  const profile=snap.val();$("myName").textContent=profile.nickname;$("myAvatar").textContent=initials(profile.nickname);$("status").textContent="● В сети";
+  show("messenger");hide("auth");loadFriends();loadRequests();loadWallet();loadMyGifts();loadStarHistory();renderGiftCatalog();
+ }catch(e){$("authError").textContent=errorText(e)}
+});
+
+document.querySelectorAll("[data-tab]").forEach(btn=>btn.onclick=()=>switchTab(btn.dataset.tab));
+function switchTab(tab){
+ document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+ ["friends","search","requests","gifts"].forEach(t=>hide(t+"Tab"));show(tab+"Tab");hide("chat");
+ if(stopMessages){stopMessages();stopMessages=null}
+}
+$("openGifts").onclick=()=>switchTab("gifts");
+
+$("searchInput").oninput=async()=>{
+ const query=$("searchInput").value.trim().toLowerCase(),results=$("searchResults");results.innerHTML="";if(query.length<2)return;
+ try{const snap=await get(ref(db,"users"));if(!snap.exists())return;snap.forEach(child=>{const u=child.val();if(u.uid!==me.uid&&(u.nickname||"").toLowerCase().includes(query)){const el=document.createElement("div");el.className="item";el.innerHTML=`<div class="user"><div class="avatar">${clean(initials(u.nickname))}</div><b>${clean(u.nickname)}</b></div><button class="small">Добавить</button>`;el.querySelector("button").onclick=()=>sendRequest(u.uid);results.appendChild(el)}})}catch(e){results.textContent=errorText(e)}
+};
+async function sendRequest(uid){try{const existing=await get(ref(db,"friends/"+me.uid+"/"+uid));if(existing.exists()){toast("Вы уже друзья!");return}const requestId=me.uid+"_"+uid;await set(ref(db,"friendRequests/"+uid+"/"+requestId),{from:me.uid,to:uid,createdAt:Date.now()});toast("Заявка отправлена!")}catch(e){toast(errorText(e))}}
+function loadRequests(){stopRequests=onValue(ref(db,"friendRequests/"+me.uid),async snap=>{const list=$("requestsList");list.innerHTML="";if(!snap.exists()){list.innerHTML=empty("Новых заявок пока нет.");return}for(const [requestId,r] of Object.entries(snap.val())){try{const us=await get(ref(db,"users/"+r.from));if(!us.exists())continue;const u=us.val(),el=document.createElement("div");el.className="item";el.innerHTML=`<div class="user"><div class="avatar">${clean(initials(u.nickname))}</div><b>${clean(u.nickname)}</b></div><button class="small">Принять</button>`;el.querySelector("button").onclick=()=>acceptRequest(requestId,r.from);list.appendChild(el)}catch(e){console.error(e)}}})}
+async function acceptRequest(requestId,uid){try{await update(ref(db),{["friends/"+me.uid+"/"+uid]:true,["friends/"+uid+"/"+me.uid]:true,["friendRequests/"+me.uid+"/"+requestId]:null});toast("Теперь вы друзья!")}catch(e){toast(errorText(e))}}
+function loadFriends(){stopFriends=onValue(ref(db,"friends/"+me.uid),async snap=>{const list=$("friendsList");list.innerHTML="";if(!snap.exists()){list.innerHTML=empty("Пока нет друзей. Найди кого-нибудь!");return}for(const uid of Object.keys(snap.val())){try{const us=await get(ref(db,"users/"+uid));if(!us.exists())continue;const u=us.val(),el=document.createElement("div");el.className="item";el.innerHTML=`<div class="user"><div class="avatar">${clean(initials(u.nickname))}</div><div><b>${clean(u.nickname)}</b><br><small class="muted">Друг</small></div></div><button class="small">Написать</button>`;el.querySelector("button").onclick=()=>openChat(uid,u.nickname);list.appendChild(el)}catch(e){console.error(e)}}})}
+
+async function openChat(uid,nickname){
+ friend=uid;chatId=[me.uid,uid].sort().join("_");$("friendName").textContent=nickname;$("friendAvatar").textContent=initials(nickname);$("chatError").textContent="";$("messages").innerHTML="";clearReply();
+ ["friendsTab","searchTab","requestsTab","giftsTab"].forEach(hide);show("chat");
+ if(stopMessages){stopMessages();stopMessages=null}
+ try{
+  const chatRef=ref(db,"chats/"+chatId);let snap=await get(chatRef);
+  if(!snap.exists()){const data={members:{[me.uid]:true,[uid]:true},createdAt:Date.now()};try{await set(chatRef,data)}catch(err){snap=await get(chatRef);if(!snap.exists())throw err}}
+  snap=await get(chatRef);if(!snap.exists()||snap.val().members?.[me.uid]!==true||snap.val().members?.[uid]!==true)throw new Error("Участники чата не подтверждены Firebase.");
+  stopMessages=onValue(ref(db,"chatMessages/"+chatId),snap=>renderMessages(snap),e=>$("chatError").textContent=errorText(e));
+ }catch(e){$("chatError").textContent=errorText(e)}
+}
+function renderMessages(snap){
+ const box=$("messages"),wasBottom=box.scrollHeight-box.scrollTop-box.clientHeight<80;box.innerHTML="";
+ if(snap.exists()){
+  const entries=Object.entries(snap.val()).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0));
+  for(const [id,m] of entries){
+   const el=document.createElement("div");el.className="msg"+(m.from===me.uid?" mine":"");el.dataset.messageId=id;
+   let quote=m.replyTo?`<div class="replyQuote">↪ ${clean(m.replyTo.nickname)}: ${clean(m.replyTo.text)}</div>`:"";
+   el.innerHTML=`<small>${clean(m.nickname||"Пользователь")}</small>${quote}<div>${clean(m.text)}</div><div class="reactions"></div><div class="msgActions"><button data-reply>↩ Ответить</button><button data-react>😊 Реакция</button></div>`;
+   el.querySelector("[data-reply]").onclick=()=>setReply(id,m);
+   el.querySelector("[data-react]").onclick=()=>chooseReaction(id);
+   const reactions=m.reactions||{},counts={};Object.entries(reactions).forEach(([uid,emoji])=>{counts[emoji]=(counts[emoji]||0)+1});
+   const rbox=el.querySelector(".reactions");
+   Object.entries(counts).forEach(([emoji,count])=>{const b=document.createElement("button");b.className="reaction"+(reactions[me.uid]===emoji?" active":"");b.textContent=emoji+" "+count;b.onclick=()=>setReaction(id,emoji);rbox.appendChild(b)});
+   box.appendChild(el);
+  }
+ }
+ if(wasBottom)box.scrollTop=box.scrollHeight;
+}
+function setReply(id,m){replyTarget={id,text:m.text,nickname:m.nickname||"Пользователь"};$("replyPreview").textContent="Ответ на "+replyTarget.nickname+": "+replyTarget.text;show("replyBar");$("messageInput").focus()}
+function clearReply(){replyTarget=null;hide("replyBar");$("replyPreview").textContent=""}
+$("cancelReply").onclick=clearReply;
+async function chooseReaction(id){const choice=prompt("Выбери реакцию: "+reactionSet.join(" "));if(!choice)return;if(!reactionSet.includes(choice.trim())){toast("Такой реакции пока нет.");return}await setReaction(id,choice.trim())}
+async function setReaction(id,emoji){try{const messageRef=ref(db,`chatMessages/${chatId}/${id}/reactions/${me.uid}`),snap=await get(messageRef);await set(messageRef,snap.val()===emoji?null:emoji)}catch(e){toast(errorText(e))}}
+$("back").onclick=()=>{if(stopMessages){stopMessages();stopMessages=null}hide("chat");show("friendsTab");clearReply()};
+async function sendMessage(){
+ const message=$("messageInput").value.trim();if(!message||!friend||!chatId)return;if(message.length>2000){$("chatError").textContent="Максимум 2000 символов.";return}
+ $("chatError").textContent="";
+ try{const cs=await get(ref(db,"chats/"+chatId));if(!cs.exists()||cs.val().members?.[me.uid]!==true||cs.val().members?.[friend]!==true)throw new Error("Чат не найден или участники не подтверждены.");
+ const data={from:me.uid,nickname:$("myName").textContent,text:message,createdAt:Date.now()};if(replyTarget)data.replyTo={...replyTarget};await push(ref(db,"chatMessages/"+chatId),data);$("messageInput").value="";clearReply()
+ }catch(e){$("chatError").textContent=errorText(e)}
+}
+$("send").onclick=sendMessage;$("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage()});
+
+function loadWallet(){stopWallet=onValue(ref(db,"wallets/"+me.uid+"/balance"),snap=>{$("starBalance").textContent=Number(snap.val()||0).toLocaleString("ru-RU")},e=>{$("chatError").textContent=errorText(e)})}
+function renderGiftCatalog(){
+ $("giftCatalog").innerHTML="";giftItems.forEach(g=>{const el=document.createElement("div");el.className="gift";el.innerHTML=`<div class="emoji">${g.emoji}</div><b>${g.name}</b><small>⭐ ${g.price}</small><button class="small" style="display:block;width:100%;margin-top:8px">Подарить</button>`;el.querySelector("button").onclick=()=>{if(!friend){toast("Сначала открой чат с другом.");return}sendGift(g)};$("giftCatalog").appendChild(el)})
+}
+async function sendGift(g){
+ if(!friend)return;
+ const ok=confirm(`Отправить ${g.name} за ${g.price} ⭐ пользователю ${$("friendName").textContent}?`);
+ if(!ok)return;
+ try{
+  const result=await sendGiftCall({toUid:friend,giftId:g.id});
+  toast(result.data?.message||"Подарок отправлен! 🎁");
+ }catch(e){toast(e?.message||"Не удалось отправить подарок.");}
+}
+$("sendGift").onclick=()=>{if(!friend){toast("Открой чат с другом.");return}switchTab("gifts");toast("Выбери подарок в каталоге.")};
+$("sendStars").onclick=async()=>{
+ if(!friend)return;
+ const amount=Number(prompt("Сколько звёзд отправить?"));
+ if(!Number.isInteger(amount)||amount<=0||amount>100000){toast("Введи целое число от 1 до 100000.");return}
+ try{
+  const result=await transferStarsCall({toUid:friend,amount});
+  toast(result.data?.message||"Звёзды отправлены! ⭐");
+ }catch(e){toast(e?.message||"Ошибка перевода звёзд.");}
+};
+function loadMyGifts(){stopGifts=onValue(ref(db,"wallets/"+me.uid+"/gifts"),snap=>{const box=$("myGifts");box.innerHTML="";if(!snap.exists()){box.innerHTML=empty("Пока подарков нет.");return}Object.values(snap.val()).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).forEach(g=>{const el=document.createElement("div");el.className="item";el.innerHTML=`<div class="user"><div style="font-size:27px">${clean(g.emoji)}</div><div><b>${clean(g.name)}</b><div class="muted">От: ${clean(g.fromName||"Пользователь")}</div></div></div><small class="muted">${new Date(g.createdAt||Date.now()).toLocaleDateString("ru-RU")}</small>`;box.appendChild(el)})})}
+function loadStarHistory(){stopHistory=onValue(ref(db,"wallets/"+me.uid+"/transactions"),snap=>{const box=$("starHistory");box.innerHTML="";if(!snap.exists()){box.innerHTML=empty("История пока пуста.");return}Object.values(snap.val()).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,30).forEach(t=>{const el=document.createElement("div");el.className="item";const amount=Number(t.amount||0);el.innerHTML=`<div><b>${clean(t.description||t.type||"Операция")}</b><div class="muted">${new Date(t.createdAt||Date.now()).toLocaleString("ru-RU")}</div></div><b style="color:${amount>=0?"#9fe0ad":"#ffaaaa"}">${amount>0?"+":""}${amount} ⭐</b>`;box.appendChild(el)})})}
+</script>
+</body></html>
