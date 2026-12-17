@@ -4,46 +4,44 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>MesseX</title>
+<title>MesseX 2.2</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#10131c;color:#fff;font-family:-apple-system,BlinkMacSystemFont,Arial}
+body{margin:0;background:#10131c;color:white;font-family:-apple-system,Arial,sans-serif}
 button,input{font:inherit}
 button{border:0;cursor:pointer}
-#app{max-width:650px;margin:auto;min-height:100vh;background:#171b27}
+#app{max-width:650px;min-height:100vh;margin:auto;background:#171b27}
 header{padding:20px;background:#202638;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:25px;font-weight:800;color:#7c9cff}
-#status{font-size:12px;color:#8e9bb5}
+.logo{font-size:26px;font-weight:800;color:#7c9cff}
 main{padding:16px}
-h2{font-size:19px}
-input{width:100%;padding:14px;border:1px solid #343e55;border-radius:12px;background:#202638;color:white;margin:6px 0;outline:none}
-button.primary{background:#6688ff;color:white;padding:13px;border-radius:12px;width:100%;margin-top:8px;font-weight:700}
-button.secondary{background:#2b3449;color:white;padding:10px;border-radius:10px}
-button.small{background:#35446a;color:white;padding:8px 12px;border-radius:9px}
 .panel{background:#202638;padding:16px;border-radius:16px;margin:12px 0}
+input{width:100%;padding:14px;border:1px solid #343e55;border-radius:12px;background:#171e2e;color:white;margin:6px 0;outline:none}
+button.primary{background:#6688ff;color:white;padding:13px;border-radius:12px;font-weight:700}
+button.secondary{background:#303b52;color:white;padding:10px;border-radius:10px}
+button.small{background:#526fd0;color:white;padding:9px 12px;border-radius:9px}
 .hidden{display:none!important}
-.tabs{display:flex;gap:7px;overflow:auto;margin:15px 0}
+.muted{color:#93a0ba;font-size:13px}
+.tabs{display:flex;gap:7px;overflow-x:auto;margin:15px 0}
 .tabs button{background:#252e42;color:#b9c5df;padding:11px;border-radius:10px;white-space:nowrap}
 .tabs button.active{background:#6688ff;color:white}
 .item{padding:13px;background:#202638;border-radius:13px;margin:8px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.item small{color:#93a0ba}
-.avatar{width:42px;height:42px;border-radius:50%;background:#6688ff;display:grid;place-items:center;font-weight:bold;flex-shrink:0}
 .user{display:flex;align-items:center;gap:10px;min-width:0}
+.avatar{width:42px;height:42px;border-radius:50%;background:#6688ff;display:grid;place-items:center;font-weight:bold;flex-shrink:0}
 #messages{height:52vh;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:8px 0}
-.msg{background:#293249;padding:11px 14px;border-radius:14px;max-width:85%;align-self:flex-start;overflow-wrap:anywhere}
+.msg{background:#293249;padding:11px 14px;border-radius:14px;max-width:85%;align-self:flex-start;overflow-wrap:anywhere;white-space:pre-wrap}
 .msg.mine{background:#526fd0;align-self:flex-end}
 .msg small{display:block;color:#d0d9f5;font-size:11px;margin-bottom:4px}
 .row{display:flex;gap:7px;align-items:center}
 .row input{flex:1}
 #chatTitle{display:flex;align-items:center;gap:10px}
-.muted{color:#93a0ba;font-size:13px}
+#error{color:#ff8585;font-size:13px}
 </style>
 </head>
 <body>
 <div id="app">
 <header>
  <div class="logo">MesseX</div>
- <div id="status">Не авторизован</div>
+ <div id="status" class="muted">Не авторизован</div>
 </header>
 
 <main>
@@ -53,9 +51,9 @@ button.small{background:#35446a;color:white;padding:8px 12px;border-radius:9px}
   <p class="muted">Общайся с друзьями в одном месте.</p>
   <input id="email" type="email" placeholder="Электронная почта">
   <input id="password" type="password" placeholder="Пароль">
-  <input id="nickname" placeholder="Твой никнейм (для регистрации)">
-  <button class="primary" id="register">Создать аккаунт</button>
-  <button class="secondary" style="width:100%;margin-top:8px" id="login">Войти</button>
+  <input id="nickname" placeholder="Твой никнейм">
+  <button class="primary" id="register" style="width:100%">Создать аккаунт</button>
+  <button class="secondary" id="login" style="width:100%;margin-top:8px">Войти</button>
   <p id="authError" class="muted"></p>
  </div>
 </section>
@@ -102,9 +100,10 @@ button.small{background:#35446a;color:white;padding:8px 12px;border-radius:9px}
    </div>
   </div>
   <div id="messages"></div>
+  <p id="chatError"></p>
   <div class="row">
    <input id="messageInput" placeholder="Написать сообщение...">
-   <button class="primary" id="send" style="width:auto;margin:0">➤</button>
+   <button class="primary" id="send">➤</button>
   </div>
  </section>
 </section>
@@ -113,10 +112,12 @@ button.small{background:#35446a;color:white;padding:8px 12px;border-radius:9px}
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
 import {
  getAuth,onAuthStateChanged,createUserWithEmailAndPassword,
  signInWithEmailAndPassword,signOut
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
 import {
  getDatabase,ref,set,get,push,onValue,update
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
@@ -135,116 +136,223 @@ const firebaseConfig={
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getDatabase(app);
-
 const $=id=>document.getElementById(id);
-let me=null,friend=null,chatId=null,stopMessages=null;
+
+let me=null;
+let friend=null;
+let chatId=null;
+let stopMessages=null;
+let stopFriends=null;
+let stopRequests=null;
+let pendingNickname="";
 
 function show(id){$(id).classList.remove("hidden")}
 function hide(id){$(id).classList.add("hidden")}
-function clean(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function initials(name){return (name||"M").slice(0,1).toUpperCase()}
 
+function clean(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function initials(name){
+ return (name||"M").slice(0,1).toUpperCase();
+}
+
+function errorText(e){
+ return e?.code==="PERMISSION_DENIED"
+  ? "Firebase запретил действие. Проверь Rules и участников чата."
+  : e?.message||"Неизвестная ошибка";
+}
+
+// РЕГИСТРАЦИЯ
 $("register").onclick=async()=>{
  const email=$("email").value.trim();
  const password=$("password").value;
  const nickname=$("nickname").value.trim();
- if(!email||!password||!nickname){$("authError").textContent="Заполни все поля.";return}
+
+ if(!email||!password||!nickname){
+  $("authError").textContent="Заполни все поля.";
+  return;
+ }
+
  try{
-  const result=await createUserWithEmailAndPassword(auth,email,password);
-  await set(ref(db,"users/"+result.user.uid),{
-   uid:result.user.uid,nickname,createdAt:Date.now(),online:true
-  });
- }catch(e){$("authError").textContent=e.message}
+  pendingNickname=nickname;
+  await createUserWithEmailAndPassword(auth,email,password);
+ }catch(e){
+  $("authError").textContent=errorText(e);
+  pendingNickname="";
+ }
 };
 
+// ВХОД
 $("login").onclick=async()=>{
  try{
-  await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
- }catch(e){$("authError").textContent=e.message}
+  await signInWithEmailAndPassword(
+   auth,$("email").value.trim(),$("password").value
+  );
+ }catch(e){
+  $("authError").textContent=errorText(e);
+ }
 };
 
 $("logout").onclick=()=>signOut(auth);
 
+// АВТОРИЗАЦИЯ
 onAuthStateChanged(auth,async user=>{
- if(user){
-  me=user;
-  show("messenger");hide("auth");
-  const snap=await get(ref(db,"users/"+me.uid));
+ if(stopMessages)stopMessages();
+ if(stopFriends)stopFriends();
+ if(stopRequests)stopRequests();
+
+ if(!user){
+  me=null;
+  hide("messenger");
+  show("auth");
+  $("status").textContent="Не авторизован";
+  return;
+ }
+
+ me=user;
+
+ try{
+  const profileRef=ref(db,"users/"+me.uid);
+  let snap=await get(profileRef);
+
   if(!snap.exists()){
-   await set(ref(db,"users/"+me.uid),{
-    uid:me.uid,nickname:user.email?.split("@")[0]||"Пользователь"
+   await set(profileRef,{
+    uid:me.uid,
+    nickname:pendingNickname||user.email?.split("@")[0]||"Пользователь",
+    createdAt:Date.now()
    });
+   snap=await get(profileRef);
   }
-  const profile=(await get(ref(db,"users/"+me.uid))).val();
+
+  const profile=snap.val();
   $("myName").textContent=profile.nickname;
   $("myAvatar").textContent=initials(profile.nickname);
   $("status").textContent="В сети";
-  loadFriends();loadRequests();
- }else{
-  me=null;show("auth");hide("messenger");
-  $("status").textContent="Не авторизован";
+
+  show("messenger");
+  hide("auth");
+
+  loadFriends();
+  loadRequests();
+
+ }catch(e){
+  $("authError").textContent=errorText(e);
  }
 });
 
+// ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
 document.querySelectorAll("[data-tab]").forEach(btn=>{
  btn.onclick=()=>{
   document.querySelectorAll("[data-tab]").forEach(b=>b.classList.remove("active"));
   btn.classList.add("active");
+
   ["friends","search","requests"].forEach(t=>hide(t+"Tab"));
   show(btn.dataset.tab+"Tab");
   hide("chat");
+  if(stopMessages){stopMessages();stopMessages=null;}
  };
 });
 
+// ПОИСК
 $("searchInput").oninput=async()=>{
  const query=$("searchInput").value.trim().toLowerCase();
  const results=$("searchResults");
  results.innerHTML="";
+
  if(query.length<2)return;
+
  try{
   const snap=await get(ref(db,"users"));
   if(!snap.exists())return;
+
   snap.forEach(child=>{
    const u=child.val();
+
    if(u.uid!==me.uid&&(u.nickname||"").toLowerCase().includes(query)){
     const el=document.createElement("div");
     el.className="item";
-    el.innerHTML=`<div class="user"><div class="avatar">${clean(initials(u.nickname))}</div><b>${clean(u.nickname)}</b></div><button class="small">Добавить</button>`;
+
+    el.innerHTML=`
+     <div class="user">
+      <div class="avatar">${clean(initials(u.nickname))}</div>
+      <b>${clean(u.nickname)}</b>
+     </div>
+     <button class="small">Добавить</button>
+    `;
+
     el.querySelector("button").onclick=()=>sendRequest(u.uid);
     results.appendChild(el);
    }
   });
- }catch(e){results.textContent="Ошибка поиска: "+e.message}
+ }catch(e){
+  results.textContent=errorText(e);
+ }
 };
 
+// ОТПРАВКА ЗАЯВКИ
 async function sendRequest(uid){
  try{
-  const id=me.uid+"_"+uid;
-  await set(ref(db,"friendRequests/"+uid+"/"+id),{
-   from:me.uid,to:uid,createdAt:Date.now()
+  const existing=await get(ref(db,"friends/"+me.uid+"/"+uid));
+  if(existing.exists()){
+   alert("Вы уже друзья!");
+   return;
+  }
+
+  const requestId=me.uid+"_"+uid;
+
+  await set(ref(db,"friendRequests/"+uid+"/"+requestId),{
+   from:me.uid,
+   to:uid,
+   createdAt:Date.now()
   });
+
   alert("Заявка отправлена!");
- }catch(e){alert("Не удалось отправить заявку: "+e.message)}
+ }catch(e){
+  alert(errorText(e));
+ }
 }
 
-async function loadRequests(){
- onValue(ref(db,"friendRequests/"+me.uid),snap=>{
-  const list=$("requestsList");list.innerHTML="";
-  if(!snap.exists()){list.textContent="Новых заявок нет.";return}
-  snap.forEach(child=>{
-   const r=child.val();
-   get(ref(db,"users/"+r.from)).then(userSnap=>{
-    if(!userSnap.exists())return;
+// ПОЛУЧЕНИЕ ЗАЯВОК
+function loadRequests(){
+ stopRequests=onValue(ref(db,"friendRequests/"+me.uid),async snap=>{
+  const list=$("requestsList");
+  list.innerHTML="";
+
+  if(!snap.exists()){
+   list.textContent="Новых заявок нет.";
+   return;
+  }
+
+  for(const [requestId,r] of Object.entries(snap.val())){
+   try{
+    const userSnap=await get(ref(db,"users/"+r.from));
+    if(!userSnap.exists())continue;
+
     const u=userSnap.val();
-    const el=document.createElement("div");el.className="item";
-    el.innerHTML=`<b>${clean(u.nickname)}</b><button class="small">Принять</button>`;
-    el.querySelector("button").onclick=()=>acceptRequest(child.key,r.from);
+    const el=document.createElement("div");
+    el.className="item";
+
+    el.innerHTML=`
+     <b>${clean(u.nickname)}</b>
+     <button class="small">Принять</button>
+    `;
+
+    el.querySelector("button").onclick=()=>{
+     acceptRequest(requestId,r.from);
+    };
+
     list.appendChild(el);
-   });
-  });
+   }catch(e){
+    console.error(e);
+   }
+  }
  });
 }
 
+// ПРИНЯТИЕ ЗАЯВКИ
 async function acceptRequest(requestId,uid){
  try{
   await update(ref(db),{
@@ -252,70 +360,184 @@ async function acceptRequest(requestId,uid){
    ["friends/"+uid+"/"+me.uid]:true,
    ["friendRequests/"+me.uid+"/"+requestId]:null
   });
+
   alert("Теперь вы друзья!");
- }catch(e){alert("Ошибка: "+e.message)}
+ }catch(e){
+  alert(errorText(e));
+ }
 }
 
+// СПИСОК ДРУЗЕЙ
 function loadFriends(){
- onValue(ref(db,"friends/"+me.uid),async snap=>{
-  const list=$("friendsList");list.innerHTML="";
-  if(!snap.exists()){list.textContent="Пока нет друзей. Найди кого-нибудь!";return}
+ stopFriends=onValue(ref(db,"friends/"+me.uid),async snap=>{
+  const list=$("friendsList");
+  list.innerHTML="";
+
+  if(!snap.exists()){
+   list.textContent="Пока нет друзей. Найди кого-нибудь!";
+   return;
+  }
+
   for(const uid of Object.keys(snap.val())){
-   const userSnap=await get(ref(db,"users/"+uid));
-   if(!userSnap.exists())continue;
-   const u=userSnap.val();
-   const el=document.createElement("div");el.className="item";
-   el.innerHTML=`<div class="user"><div class="avatar">${clean(initials(u.nickname))}</div><div><b>${clean(u.nickname)}</b><br><small>Друг</small></div></div><button class="small">Написать</button>`;
-   el.querySelector("button").onclick=()=>openChat(uid,u.nickname);
-   list.appendChild(el);
+   try{
+    const userSnap=await get(ref(db,"users/"+uid));
+    if(!userSnap.exists())continue;
+
+    const u=userSnap.val();
+    const el=document.createElement("div");
+    el.className="item";
+
+    el.innerHTML=`
+     <div class="user">
+      <div class="avatar">${clean(initials(u.nickname))}</div>
+      <div>
+       <b>${clean(u.nickname)}</b><br>
+       <small class="muted">Друг</small>
+      </div>
+     </div>
+     <button class="small">Написать</button>
+    `;
+
+    el.querySelector("button").onclick=()=>{
+     openChat(uid,u.nickname);
+    };
+
+    list.appendChild(el);
+   }catch(e){
+    console.error(e);
+   }
   }
  });
 }
 
+// СОЗДАНИЕ И ОТКРЫТИЕ ЧАТА
 async function openChat(uid,nickname){
  friend=uid;
  chatId=[me.uid,uid].sort().join("_");
+
  $("friendName").textContent=nickname;
- hide("friendsTab");hide("searchTab");hide("requestsTab");show("chat");
- if(stopMessages)stopMessages();
- const messagesRef=ref(db,"chatMessages/"+chatId);
- stopMessages=onValue(messagesRef,snap=>{
-  const box=$("messages");box.innerHTML="";
-  if(snap.exists()){
-   const msgs=Object.values(snap.val()).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
-   msgs.forEach(m=>{
-    const el=document.createElement("div");
-    el.className="msg"+(m.from===me.uid?" mine":"");
-    el.innerHTML=`<small>${clean(m.nickname||"Пользователь")}</small>${clean(m.text)}`;
-    box.appendChild(el);
-   });
+ $("chatError").textContent="";
+ $("messages").innerHTML="";
+
+ hide("friendsTab");
+ hide("searchTab");
+ hide("requestsTab");
+ show("chat");
+
+ if(stopMessages){
+  stopMessages();
+  stopMessages=null;
+ }
+
+ try{
+  const chatRef=ref(db,"chats/"+chatId);
+  let snap=await get(chatRef);
+
+  if(!snap.exists()){
+   const chatData={
+    members:{
+     [me.uid]:true,
+     [uid]:true
+    },
+    createdAt:Date.now()
+   };
+
+   try{
+    await set(chatRef,chatData);
+   }catch(createError){
+    // Возможно, второй участник создал чат одновременно.
+    snap=await get(chatRef);
+    if(!snap.exists())throw createError;
+   }
   }
-  box.scrollTop=box.scrollHeight;
- });
+
+  snap=await get(chatRef);
+
+  if(!snap.exists()||snap.val().members?.[me.uid]!==true||
+     snap.val().members?.[uid]!==true){
+   throw new Error("Участники чата не подтверждены Firebase.");
+  }
+
+  const messagesRef=ref(db,"chatMessages/"+chatId);
+
+  stopMessages=onValue(messagesRef,snap=>{
+   const box=$("messages");
+   box.innerHTML="";
+
+   if(snap.exists()){
+    const msgs=Object.values(snap.val()).sort(
+     (a,b)=>(a.createdAt||0)-(b.createdAt||0)
+    );
+
+    msgs.forEach(m=>{
+     const el=document.createElement("div");
+     el.className="msg"+(m.from===me.uid?" mine":"");
+     el.innerHTML=`
+      <small>${clean(m.nickname||"Пользователь")}</small>
+      ${clean(m.text)}
+     `;
+     box.appendChild(el);
+    });
+   }
+
+   box.scrollTop=box.scrollHeight;
+  },e=>{
+   $("chatError").textContent=errorText(e);
+  });
+
+ }catch(e){
+  $("chatError").textContent=errorText(e);
+ }
 }
 
+// ВОЗВРАТ К ДРУЗЬЯМ
 $("back").onclick=()=>{
- if(stopMessages)stopMessages();
- hide("chat");show("friendsTab");
+ if(stopMessages){
+  stopMessages();
+  stopMessages=null;
+ }
+ hide("chat");
+ show("friendsTab");
 };
 
+// ОТПРАВКА СООБЩЕНИЯ
 async function sendMessage(){
  const text=$("messageInput").value.trim();
+
  if(!text||!friend||!chatId)return;
- $("messageInput").value="";
+
+ if(text.length>2000){
+  $("chatError").textContent="Максимум 2000 символов.";
+  return;
+ }
+
+ $("chatError").textContent="";
+
  try{
+  const chatSnap=await get(ref(db,"chats/"+chatId));
+
+  if(!chatSnap.exists()||
+     chatSnap.val().members?.[me.uid]!==true||
+     chatSnap.val().members?.[friend]!==true){
+   throw new Error("Чат не найден или участники не подтверждены.");
+  }
+
   await push(ref(db,"chatMessages/"+chatId),{
    from:me.uid,
    nickname:$("myName").textContent,
-   text,
+   text:text,
    createdAt:Date.now()
   });
+
+  $("messageInput").value="";
+
  }catch(e){
-  alert("Не удалось отправить сообщение: "+e.message);
+  $("chatError").textContent=errorText(e);
  }
 }
 
 $("send").onclick=sendMessage;
+
 $("messageInput").addEventListener("keydown",e=>{
  if(e.key==="Enter")sendMessage();
 });
