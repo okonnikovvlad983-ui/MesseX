@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#0b1020">
-<title>Dydap 3.0</title>
+<title>Dydap 3.1</title>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#0b1020;--surface:#111a2d;--card:#17233a;--card2:#1d2b45;--blue:#6688ff;--blue2:#4268e8;--text:#f4f6ff;--muted:#8796b3;--border:#263653}
@@ -20,6 +20,7 @@ input:focus{border-color:var(--blue)}
 button.primary{background:linear-gradient(135deg,var(--blue),var(--blue2));color:white;padding:12px 15px;border-radius:12px;font-weight:750}
 button.secondary{background:var(--card2);color:#e4eaff;padding:10px 13px;border-radius:11px}
 button.small{background:#263c70;color:#dce5ff;padding:9px 12px;border-radius:10px;font-size:12px;font-weight:650}
+button.danger{background:#633047;color:#ffe1e8;padding:9px 12px;border-radius:10px;font-size:12px;font-weight:650}
 .hidden{display:none!important}.row{display:flex;gap:8px;align-items:center}.row input{flex:1;min-width:0}
 .tabs{display:flex;gap:7px;margin:15px 0;padding:5px;background:var(--surface);border:1px solid var(--border);border-radius:13px}
 .tabs button{flex:1;background:transparent;color:var(--muted);padding:10px 5px;border-radius:9px;font-size:12px;font-weight:700}
@@ -51,6 +52,7 @@ button.small{background:#263c70;color:#dce5ff;padding:9px 12px;border-radius:10p
 .gift{background:#1a2943;border:1px solid #34496d;border-radius:13px;padding:12px;text-align:center}
 .gift .emoji{font-size:30px}.gift b{display:block;font-size:13px;margin:5px 0}.gift small{color:#ffdc75}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#25395f;color:white;padding:11px 16px;border-radius:12px;z-index:20;box-shadow:0 8px 30px #0008;font-size:13px;max-width:90%;text-align:center}
+.adminBalance{color:#ffdc75;font-weight:800}.adminMeta{min-width:0;overflow-wrap:anywhere}
 @media(min-width:600px){main{padding:20px}#messages{height:55vh}}
 </style>
 </head>
@@ -68,9 +70,10 @@ button.small{background:#263c70;color:#dce5ff;padding:9px 12px;border-radius:10p
 <p id="authError" class="muted"></p></div></section>
 
 <section id="messenger" class="hidden">
-<div class="panel"><div class="row"><div class="avatar" id="myAvatar">D</div><div style="flex:1;min-width:0"><b id="myName">Пользователь</b><div class="muted">Мой профиль · Dydap 3.0</div></div><button class="secondary" id="logout">Выйти</button></div></div>
+<div class="panel"><div class="row"><div class="avatar" id="myAvatar">D</div><div style="flex:1;min-width:0"><b id="myName">Пользователь</b><div class="muted">Мой профиль · Dydap 3.1</div></div><button class="secondary" id="logout">Выйти</button></div></div>
 <div class="wallet"><div><div class="muted">Мои Dydap Stars</div><div class="starCount">⭐ <span id="starBalance">0</span></div></div><button class="small" id="openGifts">Подарки 🎁</button></div>
-<div class="tabs">
+<div id="adminEntry" class="hidden" style="margin:10px 0"><button class="primary" id="adminOpen" style="width:100%">👑 Админ-панель</button></div>
+<div class="tabs" id="mainTabs">
 <button class="active" data-tab="friends">Друзья</button><button data-tab="search">Поиск</button><button data-tab="requests">Заявки</button><button data-tab="gifts">Подарки</button>
 </div>
 <section id="friendsTab"><h2>Мои друзья</h2><div id="friendsList" class="muted">Загрузка...</div></section>
@@ -86,6 +89,24 @@ button.small{background:#263c70;color:#dce5ff;padding:9px 12px;border-radius:10p
 <div id="messages"></div><p id="chatError"></p>
 <div id="replyBar" class="hidden"><div class="replyText" id="replyPreview"></div><button class="secondary" id="cancelReply">✕</button></div>
 <div class="row"><input id="messageInput" placeholder="Сообщение..." maxlength="2000"><button class="primary" id="send">➤</button></div>
+</section>
+
+<section id="adminPanel" class="hidden">
+ <div class="row"><h2 style="flex:1">👑 Админ-панель</h2><button class="secondary" id="adminClose">Закрыть</button></div>
+ <div class="panel">
+  <div id="adminRole" class="muted">Проверка прав...</div>
+  <div id="ownerControls" class="hidden">
+   <h2>Назначить администратора</h2>
+   <input id="newAdminUid" placeholder="UID пользователя">
+   <button class="primary" id="addAdmin" style="width:100%">Назначить администратором</button>
+   <p class="muted">Вводи UID существующего пользователя. Только владелец может менять список администраторов.</p>
+  </div>
+  <h2>Поиск пользователей</h2>
+  <input id="adminSearch" placeholder="Введи UID или никнейм">
+  <div id="adminSearchResults"></div>
+  <h2>Администраторы</h2>
+  <div id="adminList"></div>
+ </div>
 </section>
 </section>
 </main></div>
@@ -110,7 +131,8 @@ const firebaseConfig={
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),functions=getFunctions(app),$=id=>document.getElementById(id);
 const transferStarsCall=httpsCallable(functions,"transferStars");
 const sendGiftCall=httpsCallable(functions,"sendGift");
-let me=null,friend=null,chatId=null,stopMessages=null,stopFriends=null,stopRequests=null,stopWallet=null,stopGifts=null,stopHistory=null,pendingNickname="",replyTarget=null,toastTimer=null;
+const OWNER_UID="ii7QAccG7VdStwHzzNMkiAo1qVn2";
+let me=null,friend=null,chatId=null,stopMessages=null,stopFriends=null,stopRequests=null,stopWallet=null,stopGifts=null,stopHistory=null,stopAdminList=null,pendingNickname="",replyTarget=null,toastTimer=null,isOwner=false,isAdmin=false;
 const giftItems=[
  {id:"rose",emoji:"🌹",name:"Роза",price:5},{id:"heart",emoji:"💝",name:"Сердце",price:10},
  {id:"teddy",emoji:"🧸",name:"Мишка",price:25},{id:"cake",emoji:"🎂",name:"Торт",price:35},
@@ -123,24 +145,25 @@ function initials(name){return (name||"D").slice(0,1).toUpperCase()}
 function errorText(e){console.error(e);return e?.code==="PERMISSION_DENIED"?"Firebase запретил действие. Проверь Rules.":e?.message||"Неизвестная ошибка"}
 function empty(t){return `<div class="empty">${clean(t)}</div>`}
 function toast(t){$("toast").textContent=t;show("toast");clearTimeout(toastTimer);toastTimer=setTimeout(()=>hide("toast"),2400)}
-function stopAll(){[stopMessages,stopFriends,stopRequests,stopWallet,stopGifts,stopHistory].forEach(fn=>{if(fn)fn()});stopMessages=stopFriends=stopRequests=stopWallet=stopGifts=stopHistory=null}
+function stopAll(){[stopMessages,stopFriends,stopRequests,stopWallet,stopGifts,stopHistory,stopAdminList].forEach(fn=>{if(fn)fn()});stopMessages=stopFriends=stopRequests=stopWallet=stopGifts=stopHistory=stopAdminList=null}
 $("register").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value,nickname=$("nickname").value.trim();if(!email||!password||!nickname){$("authError").textContent="Заполни все поля.";return}try{pendingNickname=nickname;await createUserWithEmailAndPassword(auth,email,password)}catch(e){$("authError").textContent=errorText(e);pendingNickname=""}};
 $("login").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){$("authError").textContent=errorText(e)}};
 $("logout").onclick=()=>signOut(auth);
 
 onAuthStateChanged(auth,async user=>{
- stopAll();if(!user){me=null;hide("messenger");show("auth");$("status").textContent="Не авторизован";return}
+ stopAll();if(!user){me=null;isOwner=false;isAdmin=false;hide("adminEntry");hide("adminPanel");hide("messenger");show("auth");$("status").textContent="Не авторизован";return}
  me=user;
  try{
   const profileRef=ref(db,"users/"+me.uid);let snap=await get(profileRef);
   if(!snap.exists()){await set(profileRef,{uid:me.uid,nickname:pendingNickname||user.email?.split("@")[0]||"Пользователь",createdAt:Date.now()});snap=await get(profileRef)}
   const profile=snap.val();$("myName").textContent=profile.nickname;$("myAvatar").textContent=initials(profile.nickname);$("status").textContent="● В сети";
-  show("messenger");hide("auth");loadFriends();loadRequests();loadWallet();loadMyGifts();loadStarHistory();renderGiftCatalog();
+  show("messenger");hide("auth");loadFriends();loadRequests();loadWallet();loadMyGifts();loadStarHistory();renderGiftCatalog();await initAdminPanel();
  }catch(e){$("authError").textContent=errorText(e)}
 });
 
 document.querySelectorAll("[data-tab]").forEach(btn=>btn.onclick=()=>switchTab(btn.dataset.tab));
 function switchTab(tab){
+ hide("adminPanel");show("mainTabs");
  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
  ["friends","search","requests","gifts"].forEach(t=>hide(t+"Tab"));show(tab+"Tab");hide("chat");
  if(stopMessages){stopMessages();stopMessages=null}
@@ -158,7 +181,7 @@ function loadFriends(){stopFriends=onValue(ref(db,"friends/"+me.uid),async snap=
 
 async function openChat(uid,nickname){
  friend=uid;chatId=[me.uid,uid].sort().join("_");$("friendName").textContent=nickname;$("friendAvatar").textContent=initials(nickname);$("chatError").textContent="";$("messages").innerHTML="";clearReply();
- ["friendsTab","searchTab","requestsTab","giftsTab"].forEach(hide);show("chat");
+ ["friendsTab","searchTab","requestsTab","giftsTab","adminPanel"].forEach(hide);show("chat");show("mainTabs");
  if(stopMessages){stopMessages();stopMessages=null}
  try{
   const chatRef=ref(db,"chats/"+chatId);let snap=await get(chatRef);
@@ -225,5 +248,112 @@ $("sendStars").onclick=async()=>{
 };
 function loadMyGifts(){stopGifts=onValue(ref(db,"wallets/"+me.uid+"/gifts"),snap=>{const box=$("myGifts");box.innerHTML="";if(!snap.exists()){box.innerHTML=empty("Пока подарков нет.");return}Object.values(snap.val()).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).forEach(g=>{const el=document.createElement("div");el.className="item";el.innerHTML=`<div class="user"><div style="font-size:27px">${clean(g.emoji)}</div><div><b>${clean(g.name)}</b><div class="muted">От: ${clean(g.fromName||"Пользователь")}</div></div></div><small class="muted">${new Date(g.createdAt||Date.now()).toLocaleDateString("ru-RU")}</small>`;box.appendChild(el)})})}
 function loadStarHistory(){stopHistory=onValue(ref(db,"wallets/"+me.uid+"/transactions"),snap=>{const box=$("starHistory");box.innerHTML="";if(!snap.exists()){box.innerHTML=empty("История пока пуста.");return}Object.values(snap.val()).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,30).forEach(t=>{const el=document.createElement("div");el.className="item";const amount=Number(t.amount||0);el.innerHTML=`<div><b>${clean(t.description||t.type||"Операция")}</b><div class="muted">${new Date(t.createdAt||Date.now()).toLocaleString("ru-RU")}</div></div><b style="color:${amount>=0?"#9fe0ad":"#ffaaaa"}">${amount>0?"+":""}${amount} ⭐</b>`;box.appendChild(el)})})}
+
+/* Админ-панель Dydap */
+async function initAdminPanel(){
+ isOwner=me.uid===OWNER_UID;isAdmin=isOwner;
+ if(!isOwner){
+  try{const roleSnap=await get(ref(db,"admins/"+me.uid));isAdmin=roleSnap.val()===true}
+  catch(e){console.warn("Не удалось проверить роль администратора",e)}
+ }
+ if(isOwner||isAdmin){
+  show("adminEntry");
+  $("adminRole").textContent=isOwner?"Владелец Dydap — полный доступ к управлению администраторами.":"Администратор Dydap — поиск пользователей и просмотр балансов.";
+  if(isOwner)show("ownerControls");else hide("ownerControls");
+  loadAdminList();
+ }else{
+  hide("adminEntry");hide("adminPanel");hide("ownerControls");
+ }
+}
+$("adminOpen").onclick=()=>{
+ if(!isOwner&&!isAdmin){toast("Нет доступа к админ-панели.");return}
+ ["friendsTab","searchTab","requestsTab","giftsTab","chat"].forEach(hide);
+ if(stopMessages){stopMessages();stopMessages=null}
+ hide("mainTabs");show("adminPanel");
+};
+$("adminClose").onclick=()=>{
+ hide("adminPanel");show("mainTabs");switchTab("friends");
+};
+async function loadAdminList(){
+ if(stopAdminList){stopAdminList();stopAdminList=null}
+ if(!isOwner&&!isAdmin)return;
+ stopAdminList=onValue(ref(db,"admins"),snap=>{
+  const box=$("adminList");box.innerHTML="";
+  const owner=document.createElement("div");owner.className="item";
+  owner.innerHTML=`<div class="adminMeta"><b>👑 Владелец</b><div class="muted">${OWNER_UID}</div></div><span class="muted">Главный</span>`;box.appendChild(owner);
+  if(snap.exists()){
+   Object.entries(snap.val()).filter(([uid,enabled])=>enabled===true&&uid!==OWNER_UID).forEach(([uid])=>{
+    const el=document.createElement("div");el.className="item";
+    el.innerHTML=`<div class="adminMeta"><b>🛡 Администратор</b><div class="muted">${clean(uid)}</div></div>${isOwner?'<button class="danger">Снять</button>':'<span class="muted">Admin</span>'}`;
+    const btn=el.querySelector("button");if(btn)btn.onclick=()=>removeAdmin(uid);
+    box.appendChild(el);
+   });
+  }
+  if(box.children.length===1){const note=document.createElement("div");note.className="muted";note.textContent="Других администраторов пока нет.";box.appendChild(note)}
+ },e=>{$("adminList").textContent=errorText(e)});
+}
+async function addAdmin(){
+ if(!isOwner){toast("Только владелец может назначать администраторов.");return}
+ const uid=$("newAdminUid").value.trim();
+ if(!uid){toast("Введи UID пользователя.");return}
+ if(uid===OWNER_UID){toast("Владелец уже имеет полный доступ.");return}
+ try{
+  const userSnap=await get(ref(db,"users/"+uid));
+  if(!userSnap.exists()){toast("Пользователь с таким UID не найден.");return}
+  await set(ref(db,"admins/"+uid),true);
+  $("newAdminUid").value="";toast("Администратор назначен.");
+ }catch(e){toast(errorText(e))}
+}
+$("addAdmin").onclick=addAdmin;
+async function removeAdmin(uid){
+ if(!isOwner){toast("Только владелец может снимать администраторов.");return}
+ if(!confirm("Снять этого пользователя с роли администратора?"))return;
+ try{await set(ref(db,"admins/"+uid),null);toast("Права администратора сняты.")}
+ catch(e){toast(errorText(e))}
+}
+let adminSearchTimer=null,adminSearchToken=0;
+$("adminSearch").addEventListener("input",()=>{
+ clearTimeout(adminSearchTimer);
+ const query=$("adminSearch").value.trim().toLowerCase();
+ adminSearchTimer=setTimeout(()=>searchAdminUsers(query),250);
+});
+async function searchAdminUsers(query){
+ const box=$("adminSearchResults"),token=++adminSearchToken;box.innerHTML="";
+ if(!isOwner&&!isAdmin)return;
+ if(query.length<2){box.innerHTML=empty("Введи минимум 2 символа для поиска.");return}
+ box.innerHTML='<div class="muted">Поиск...</div>';
+ try{
+  const snap=await get(ref(db,"users"));
+  if(token!==adminSearchToken)return;
+  if(!snap.exists()){box.innerHTML=empty("Пользователи не найдены.");return}
+  const matches=[];
+  snap.forEach(child=>{
+   const u=child.val()||{},uid=child.key,nick=String(u.nickname||"");
+   if(uid.toLowerCase().includes(query)||nick.toLowerCase().includes(query))matches.push({uid,nickname:nick||"Без никнейма"});
+  });
+  box.innerHTML="";
+  if(!matches.length){box.innerHTML=empty("Ничего не найдено.");return}
+  matches.slice(0,25).forEach(u=>{
+   const el=document.createElement("div");el.className="item";
+   el.innerHTML=`<div class="adminMeta"><b>${clean(u.nickname)}</b><div class="muted">${clean(u.uid)}</div></div><button class="small">Баланс ⭐</button>`;
+   el.querySelector("button").onclick=()=>showUserBalance(u.uid,u.nickname,el);
+   box.appendChild(el);
+  });
+  if(matches.length>25){const more=document.createElement("p");more.className="muted";more.textContent="Показаны первые 25 совпадений. Уточни запрос.";box.appendChild(more)}
+ }catch(e){box.innerHTML=empty(errorText(e))}
+}
+async function showUserBalance(uid,nickname,row){
+ if(!isOwner&&!isAdmin){toast("Нет доступа.");return}
+ const btn=row.querySelector("button");btn.disabled=true;btn.textContent="...";
+ try{
+  const snap=await get(ref(db,"wallets/"+uid+"/balance"));
+  const balance=Number(snap.val()||0);
+  let result=row.querySelector(".adminBalance");
+  if(!result){result=document.createElement("div");result.className="adminBalance";row.querySelector(".adminMeta").appendChild(result)}
+  result.textContent="Баланс: "+balance.toLocaleString("ru-RU")+" ⭐";
+  btn.textContent="Обновить";
+ }catch(e){btn.textContent="Ошибка";toast(errorText(e))}
+ finally{btn.disabled=false}
+}
 </script>
 </body></html>
