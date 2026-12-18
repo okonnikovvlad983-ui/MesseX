@@ -4,8 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="theme-color" content="#130b20">
-<title>Dydap 4.2</title>
+<meta name="theme-color" content="#090507">
+<title>Dydap 4.3</title>
 <style>
 *{box-sizing:border-box}
 :root{
@@ -16,7 +16,7 @@
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 button,input{font:inherit}
 button{border:0;cursor:pointer}
-#app{max-width:650px;min-height:100vh;margin:auto;padding-bottom:25px}
+#app{max-width:650px;min-height:100vh;margin:auto;padding-bottom:25px;position:relative;z-index:1}
 header{position:sticky;top:0;z-index:5;padding:15px 18px;background:rgba(27,16,41,.96);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;backdrop-filter:blur(15px)}
 .logo{font-size:25px;font-weight:900;letter-spacing:-1px;color:#c49aff}
 .logo span{color:white}
@@ -84,6 +84,139 @@ button.danger{background:#632d50;color:#ffe1ef;padding:9px 12px;border-radius:10
 #stickerToggle{width:44px;height:44px;padding:0;font-size:21px;flex-shrink:0}
 .settingsButton{font-size:13px}
 @media(min-width:600px){main{padding:20px}#messages{height:55vh}}
+
+/* PERSONAL BLOOD THEME — ONLY OWNER */
+html.personal-red-theme{
+ --bg:#070406;
+ --surface:#151014;
+ --card:#201519;
+ --card2:#32151e;
+ --blue:#ff3154;
+ --blue2:#a80d2e;
+ --text:#fff5f6;
+ --muted:#b99ca3;
+ --border:#692033;
+ color-scheme:dark;
+}
+html.personal-red-theme body{
+ background:#070406;
+ color:#fff5f6;
+}
+html.personal-red-theme body::before{
+ content:"";
+ position:fixed;
+ inset:0;
+ pointer-events:none;
+ z-index:0;
+ opacity:.45;
+ background:
+ linear-gradient(180deg,transparent 0%,rgba(255,0,45,.12) 48%,transparent 100%),
+ repeating-linear-gradient(90deg,transparent 0 12%,rgba(255,0,45,.035) 12.2%,transparent 12.5% 24%);
+ animation:bloodGlow 5s ease-in-out infinite alternate;
+}
+@keyframes bloodGlow{
+ from{opacity:.22}
+ to{opacity:.55}
+}
+html.personal-red-theme header{
+ background:rgba(12,5,8,.94);
+ border-bottom:1px solid #8e1835;
+ box-shadow:0 4px 22px #ff00351c;
+}
+html.personal-red-theme .logo{color:#ff3154;text-shadow:0 0 12px #ff1744}
+html.personal-red-theme .logo span{color:#fff}
+html.personal-red-theme .panel,
+html.personal-red-theme .item,
+html.personal-red-theme .tabs,
+html.personal-red-theme .empty{
+ background:linear-gradient(145deg,#191014,#100b0e);
+ border-color:#59202d;
+ box-shadow:0 0 10px #ff17440c,inset 0 0 12px #ff174408;
+}
+html.personal-red-theme input{
+ background:#100a0d;
+ border-color:#59202d;
+ color:#fff;
+}
+html.personal-red-theme input:focus{
+ border-color:#ff3154;
+ box-shadow:0 0 10px #ff174455;
+}
+html.personal-red-theme button.primary{
+ background:linear-gradient(135deg,#e6294d,#760c27);
+ color:#fff;
+ box-shadow:0 0 12px #ff17443b,inset 0 1px 0 #ff9aaa40;
+}
+html.personal-red-theme button.secondary{
+ background:linear-gradient(135deg,#38131e,#1b0c11);
+ color:#ffe9ed;
+ border:1px solid #762338;
+}
+html.personal-red-theme button.small{
+ background:#39121e;
+ color:#ffe5e9;
+ border:1px solid #81243b;
+}
+html.personal-red-theme button.danger{
+ background:#581323;
+ color:#ffe2e7;
+ border:1px solid #a52b46;
+}
+html.personal-red-theme .tabs button.active{
+ background:linear-gradient(135deg,#e6294d,#810e2b);
+ box-shadow:0 0 12px #ff174455;
+}
+html.personal-red-theme .avatar{
+ background:linear-gradient(135deg,#f52b50,#650c25);
+ box-shadow:0 0 12px #ff174433;
+}
+html.personal-red-theme .msg{
+ background:#1b1115;
+ border-color:#642033;
+ color:#fff0f2;
+}
+html.personal-red-theme .msg.mine{
+ background:linear-gradient(135deg,#75172f,#3c0d1b);
+ border-color:#d02a4d;
+ box-shadow:0 0 12px #ff174426;
+}
+html.personal-red-theme .msg small,
+html.personal-red-theme .msgStatus{color:#ffb4c1}
+html.personal-red-theme .msg .replyQuote{
+ background:#10090d;
+ border-left-color:#ff3154;
+ color:#ffdce2;
+}
+html.personal-red-theme .msgActions button,
+html.personal-red-theme .reaction{
+ background:#32131d;
+ border-color:#713044;
+ color:#ffe8ec;
+}
+html.personal-red-theme .reaction.active{
+ background:#d71f43;
+ border-color:#ff6680;
+ color:white;
+}
+html.personal-red-theme #replyBar{
+ background:#241017;
+ border-color:#a52240;
+}
+html.personal-red-theme #replyBar .replyText{color:#ffdce2}
+html.personal-red-theme #stickerPanel{border-color:#762338;background:#130b0f}
+html.personal-red-theme .stickerChoice{background:#32131d}
+html.personal-red-theme .badge-admin{
+ background:#431322;color:#ffc5d0;border-color:#c12b4d;
+}
+html.personal-red-theme #toast{
+ background:#77142d;
+ border:1px solid #ed3155;
+ box-shadow:0 0 20px #ff174455;
+}
+html.personal-red-theme .onlineDot{box-shadow:0 0 8px #39d98a}
+html.personal-red-theme h2{color:#fff0f3}
+html.personal-red-theme .profile-avatar{border:2px solid #e52b50}
+html.personal-red-theme ::selection{background:#b7193b;color:white}
 </style>
 </head>
 <body>
@@ -102,7 +235,7 @@ button.danger{background:#632d50;color:#ffe1ef;padding:9px 12px;border-radius:10
 <section id="messenger" class="hidden">
 <div class="panel"><div class="row">
 <div class="avatar" id="myAvatar">D</div>
-<div style="flex:1;min-width:0"><b id="myName">Пользователь</b><div class="muted">Dydap 4.2</div></div>
+<div style="flex:1;min-width:0"><b id="myName">Пользователь</b><div class="muted">Dydap 4.3</div></div>
 <button class="secondary settingsButton" id="settingsOpen">⚙️ Настройки</button>
 </div></div>
 
@@ -186,6 +319,15 @@ const firebaseConfig={
 };
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),$=id=>document.getElementById(id);
 const OWNER_UID="ii7QAccG7VdStwHzzNMkiAo1qVn2";
+
+/* Личная тема включается только по UID владельца */
+function applyPersonalTheme(user){
+ document.documentElement.classList.toggle(
+  "personal-red-theme",
+  user?.uid===OWNER_UID
+ );
+}
+
 const stickers=["😀","😂","🥹","😍","😎","😭","🤔","🥳","❤️","💜","🔥","👍","👑","✨","🐱","🐸","🌸","🍕","💯","🎉","⭐","🫶","🙌","😴"];
 let me=null,friend=null,friendNickname="",chatId=null,profileReturn="friends",stopMessages=null,stopFriends=null,stopRequests=null,stopAdminList=null,stopConnection=null,stopFriendPresence=null,stopProfilePresence=null,pendingNickname="",replyTarget=null,toastTimer=null,isOwner=false,isAdmin=false;
 const presenceStops=new Map();
@@ -267,6 +409,7 @@ $("settingsLogout").onclick=async()=>{
 
 onAuthStateChanged(auth,async user=>{
  stopAll();
+ applyPersonalTheme(user);
  if(!user){
   me=null;isOwner=false;isAdmin=false;
   hide("adminEntry");hide("adminPanel");hide("messenger");show("auth");
