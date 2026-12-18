@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#130b20">
-<title>Dydap 4.1</title>
+<title>Dydap 4.2</title>
 <style>
 *{box-sizing:border-box}
 :root{
@@ -102,7 +102,7 @@ button.danger{background:#632d50;color:#ffe1ef;padding:9px 12px;border-radius:10
 <section id="messenger" class="hidden">
 <div class="panel"><div class="row">
 <div class="avatar" id="myAvatar">D</div>
-<div style="flex:1;min-width:0"><b id="myName">Пользователь</b><div class="muted">Dydap 4.1</div></div>
+<div style="flex:1;min-width:0"><b id="myName">Пользователь</b><div class="muted">Dydap 4.2</div></div>
 <button class="secondary settingsButton" id="settingsOpen">⚙️ Настройки</button>
 </div></div>
 
@@ -255,10 +255,11 @@ $("register").onclick=async()=>{
  catch(e){$("authError").textContent=errorText(e);pendingNickname=""}
 };
 $("login").onclick=async()=>{
- try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}
- catch(e){$("authError").textContent=errorText(e)}
+ try{
+  $("authError").textContent="Выполняется вход...";
+  await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+ }catch(e){$("authError").textContent=errorText(e)}
 };
-$("logout").onclick=async()=>{await setOffline();await signOut(auth)};
 $("settingsLogout").onclick=async()=>{
  if(!confirm("Выйти из аккаунта?"))return;
  await setOffline();await signOut(auth);
@@ -303,7 +304,6 @@ $("settingsBack").onclick=()=>{
  hide("settings");show("mainTabs");switchTab("friends");
 };
 $("settingsProfile").onclick=()=>openProfile(me.uid,$("myName").textContent,"settings");
-$("myProfile")?.addEventListener("click",()=>openProfile(me.uid,$("myName").textContent,"settings"));
 $("openFriendProfile").onclick=()=>openProfile(friend,friendNickname,"chat");
 
 $("profileBack").onclick=()=>{
