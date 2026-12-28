@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#090507">
-<title>Dydap 4.6</title>
+<title>Dydap 4.7</title>
 <style>
 *{box-sizing:border-box}
 :root{
@@ -55,7 +55,7 @@ button.danger{background:#632d50;color:#ffe1ef;padding:9px 12px;border-radius:10
 .msgStatus{display:block;text-align:right;font-size:10px;color:#e4ccff;margin-top:5px}
 .stickerMessage{font-size:42px;line-height:1.3;padding:5px 3px}
 audio{width:100%;max-width:260px;height:34px;margin-top:4px;display:block}
-#chatTitle{display:flex;align-items:center;gap:10px}
+#chatTitle{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #chatError{color:#ff8585;font-size:12px}
 #messageInput{margin:0}
 #send,#voiceBtn{width:44px;height:44px;padding:0;flex-shrink:0;font-size:18px}
@@ -89,6 +89,10 @@ audio{width:100%;max-width:260px;height:34px;margin-top:4px;display:block}
 #stickerToggle{width:44px;height:44px;padding:0;font-size:21px;flex-shrink:0}
 .settingsButton{font-size:13px}
 .checkRow{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12px;color:var(--muted)}
+#callOverlay{position:fixed;inset:0;z-index:30;background:rgba(10,5,18,.95);backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:center;padding:16px}
+.callCard{width:100%;max-width:460px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.callVideos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.callVideos video{width:100%;aspect-ratio:4/3;background:#0b0712;border-radius:12px;object-fit:cover;border:1px solid var(--border)}
 @media(min-width:600px){main{padding:20px}#messages{height:55vh}}
 
 /* PERSONAL BLOOD THEME — ONLY OWNER */
@@ -164,22 +168,10 @@ html.theme-metal .panel,html.theme-metal .item,html.theme-metal .tabs,html.theme
  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 22px rgba(0,0,0,.42);
  animation:dyMetalPulse 4.5s ease-in-out infinite alternate;
 }
-html.theme-metal button.primary{
- background:linear-gradient(180deg,#e2e8f0,#64748b);
- color:#0c1015;font-weight:850;
-}
-html.theme-metal .tabs button.active{
- background:linear-gradient(180deg,#e2e8f0,#64748b);
- color:#0c1015;
-}
-html.theme-metal .avatar{
- background:linear-gradient(135deg,#cbd5e1,#475569);
- color:#0c1015;
-}
-html.theme-metal .msg.mine{
- background:linear-gradient(135deg,#475569,#27303d);
- border-color:#94a3b8;
-}
+html.theme-metal button.primary{background:linear-gradient(180deg,#e2e8f0,#64748b);color:#0c1015;font-weight:850}
+html.theme-metal .tabs button.active{background:linear-gradient(180deg,#e2e8f0,#64748b);color:#0c1015}
+html.theme-metal .avatar{background:linear-gradient(135deg,#cbd5e1,#475569);color:#0c1015}
+html.theme-metal .msg.mine{background:linear-gradient(135deg,#475569,#27303d);border-color:#94a3b8}
 @keyframes dyMetalGrain{0%{background-position:0 0,0 0,0 0}100%{background-position:0 0,140px 0,0 0}}
 @keyframes dyMetalSweep{0%{transform:translateX(-35%) translateY(-8%)}50%{transform:translateX(35%) translateY(8%)}100%{transform:translateX(-35%) translateY(-8%)}}
 @keyframes dyMetalSheen{0%,68%{transform:translateX(-140%)}100%{transform:translateX(140%)}}
@@ -271,7 +263,14 @@ html.theme-metal .msg.mine{
 </section>
 
 <section id="chat" class="hidden">
-<div class="panel"><div id="chatTitle"><button class="secondary" id="back">←</button><div class="avatar" id="friendAvatar">?</div><div style="flex:1;min-width:0"><b id="friendName">Чат</b><div class="presenceText" id="friendPresence">Статус неизвестен</div></div><button class="small" id="openFriendProfile">Профиль</button></div></div>
+<div class="panel"><div id="chatTitle">
+<button class="secondary" id="back">←</button>
+<div class="avatar" id="friendAvatar">?</div>
+<div style="flex:1;min-width:0"><b id="friendName">Чат</b><div class="presenceText" id="friendPresence">Статус неизвестен</div></div>
+<button class="small" id="audioCallBtn" title="Аудиозвонок">📞</button>
+<button class="small" id="videoCallBtn" title="Видеозвонок">📹</button>
+<button class="small" id="openFriendProfile">Профиль</button>
+</div></div>
 <div id="messages"></div><p id="chatError"></p>
 <div id="replyBar" class="hidden"><div class="replyText" id="replyPreview"></div><button class="secondary" id="cancelReply">✕</button></div>
 <div id="stickerPanel" class="hidden"></div>
@@ -304,12 +303,35 @@ html.theme-metal .msg.mine{
 </section>
 </section>
 </main></div>
+
+<div id="callOverlay" class="hidden">
+<div class="callCard">
+<div class="row" style="justify-content:space-between">
+<b id="callTitle">Звонок</b>
+<span id="callState" class="muted">Соединение...</span>
+</div>
+<div class="callVideos">
+<video id="remoteVideo" autoplay playsinline></video>
+<video id="localVideo" autoplay playsinline muted></video>
+</div>
+<div class="row" id="incomingCallActions" style="justify-content:center">
+<button class="primary" id="acceptCallBtn">Принять</button>
+<button class="danger" id="rejectCallBtn">Отклонить</button>
+</div>
+<div class="row" id="activeCallActions" style="justify-content:center">
+<button class="secondary" id="muteBtn">🎙 Микрофон</button>
+<button class="secondary" id="camBtn" class="hidden">📷 Камера</button>
+<button class="danger" id="hangupBtn">Завершить</button>
+</div>
+</div>
+</div>
+
 <div id="toast" class="hidden"></div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import {getDatabase,ref,set,get,push,onValue,update,onDisconnect,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+import {getDatabase,ref,set,get,push,onValue,update,onDisconnect,serverTimestamp,remove} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
 const firebaseConfig={
  apiKey:"AIzaSyCYGReMmNez1O47AQG8w3hN08w4bwClSzc",
@@ -324,11 +346,15 @@ const firebaseConfig={
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),$=id=>document.getElementById(id);
 const OWNER_UID="ii7QAccG7VdStwHzzNMkiAo1qVn2";
 const ACCOUNTS_KEY="dydap_saved_accounts_v1";
+const RTC_CONFIG={iceServers:[{urls:"stun:stun.l.google.com:19302"}]};
 
 const stickers=["😀","😂","🥹","😍","😎","😭","🤔","🥳","❤️","💜","🔥","👍","👑","✨","🐱","🐸","🌸","🍕","💯","🎉","⭐","🫶","🙌","😴"];
 let me=null,myProfile=null,friend=null,friendNickname="",chatId=null,profileReturn="friends",stopMessages=null,stopFriends=null,stopRequests=null,stopAdminList=null,stopConnection=null,stopFriendPresence=null,stopProfilePresence=null,pendingProfile=null,replyTarget=null,toastTimer=null,typingTimer=null,isOwner=false,isAdmin=false;
 let recorder=null,recordChunks=[],recordTimer=null,recordSec=0;
 const presenceStops=new Map(),usersCache=new Map(),reactionSet=["❤️","😂","🔥","👍","😮","👏"];
+
+/* WebRTC звонки */
+let pc=null,localStream=null,activeCallChatId=null,stopCallSignal=null,stopIceRemote=null,pendingIncoming=null,micMuted=false,camOff=false;
 
 function show(id){$(id)?.classList.remove("hidden")}
 function hide(id){$(id)?.classList.add("hidden")}
@@ -340,7 +366,7 @@ function errorText(e){console.error(e);return e?.code==="PERMISSION_DENIED"?"Fir
 function empty(t){return `<div class="empty">${clean(t)}</div>`}
 function toast(t){$("toast").textContent=t;show("toast");clearTimeout(toastTimer);toastTimer=setTimeout(()=>hide("toast"),2400)}
 
-/* JS-ДВИЖОК ТЕМ: «⚙️ Металл» — только для админов и OWNER */
+/* JS-ДВИЖОК ТЕМ */
 const DY_THEMES={
  default:{label:"Dydap",cls:"",adminOnly:false},
  metal:{label:"⚙️ Металл",cls:"theme-metal",adminOnly:true},
@@ -422,7 +448,7 @@ function stopPresenceListeners(){
 function stopAll(){
  [stopMessages,stopFriends,stopRequests,stopAdminList].forEach(fn=>{if(fn)fn()});
  stopMessages=stopFriends=stopRequests=stopAdminList=null;
- stopPresenceListeners();clearTimeout(typingTimer);stopRecording(false);
+ stopPresenceListeners();clearTimeout(typingTimer);stopRecording(false);cleanupCall(false);
 }
 function hideMainSections(){["friendsTab","searchTab","requestsTab","profile","chat","adminPanel","settings","profileEditor"].forEach(hide)}
 async function setOffline(){if(!me)return;try{await update(ref(db,"status/"+me.uid),{state:"offline",lastChanged:Date.now(),typingTo:null})}catch{}}
@@ -605,6 +631,7 @@ async function openChat(uid,nickname){
  if(stopMessages){stopMessages();stopMessages=null}
  if(stopFriendPresence){stopFriendPresence();stopFriendPresence=null}
  stopFriendPresence=listenPresence(uid,"friendPresence");
+ listenIncomingCall(chatId);
  hideMainSections();hide("mainTabs");show("chat");
  const chatRef=ref(db,"chats/"+chatId);let snap=await get(chatRef);
  if(!snap.exists()){try{await set(chatRef,{members:{[me.uid]:true,[uid]:true},createdAt:Date.now()})}catch{}}
@@ -653,11 +680,138 @@ $("voiceBtn").onclick=async()=>{
  recordTimer=setInterval(()=>{recordSec++;$("voiceTimer").textContent=`Запись: ${recordSec}с (макс. 25с)`;if(recordSec>=25)stopRecording(true)},1000);
 };
 async function clearTyping(){if(!me)return;try{await update(ref(db,"status/"+me.uid),{typingTo:null})}catch{}}
-$("back").onclick=()=>{clearTyping();stopRecording(false);if(stopMessages){stopMessages();stopMessages=null}if(stopFriendPresence){stopFriendPresence();stopFriendPresence=null}hide("chat");show("mainTabs");show("friendsTab");clearReply()};
+$("back").onclick=()=>{clearTyping();stopRecording(false);if(stopMessages){stopMessages();stopMessages=null}if(stopFriendPresence){stopFriendPresence();stopFriendPresence=null}if(stopCallSignal){stopCallSignal();stopCallSignal=null}hide("chat");show("mainTabs");show("friendsTab");clearReply()};
 async function sendMessage(){const m=$("messageInput").value.trim();if(!m||!friend||!chatId)return;const data={from:me.uid,nickname:$("myName").textContent,text:m,createdAt:Date.now(),readBy:{[me.uid]:true}};if(replyTarget)data.replyTo={...replyTarget};await push(ref(db,"chatMessages/"+chatId),data);$("messageInput").value="";clearReply();clearTyping()}
 $("send").onclick=sendMessage;$("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage()});
 $("messageInput").addEventListener("input",async()=>{if(!me||!friend)return;try{await update(ref(db,"status/"+me.uid),{typingTo:friend})}catch{}clearTimeout(typingTimer);typingTimer=setTimeout(clearTyping,2200)});
 
+/* WebRTC ЛОГИКА ЗВОНКОВ */
+function createPeerConnection(targetChatId,remoteRole){
+ const peer=new RTCPeerConnection(RTC_CONFIG);
+ if(localStream)localStream.getTracks().forEach(t=>peer.addTrack(t,localStream));
+ peer.ontrack=e=>{
+  const rv=$("remoteVideo");
+  if(rv&&e.streams?.[0])rv.srcObject=e.streams[0];
+ };
+ peer.onicecandidate=e=>{
+  if(!e.candidate||!me)return;
+  push(ref(db,`calls/${targetChatId}/candidates/${me.uid}`),e.candidate.toJSON()).catch(()=>{});
+ };
+ if(stopIceRemote){stopIceRemote();stopIceRemote=null}
+ stopIceRemote=onValue(ref(db,`calls/${targetChatId}/candidates/${remoteRole}`),snap=>{
+  if(!snap.exists()||!pc)return;
+  Object.values(snap.val()).forEach(c=>{pc.addIceCandidate(new RTCIceCandidate(c)).catch(()=>{})});
+ });
+ return peer;
+}
+
+async function startCall(withVideo){
+ if(!me||!friend||!chatId)return;
+ if(!navigator.mediaDevices?.getUserMedia||typeof RTCPeerConnection==="undefined"){toast("WebRTC не поддерживается.");return}
+ try{
+  localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:withVideo});
+  $("localVideo").srcObject=localStream;
+  $("remoteVideo").srcObject=null;
+  micMuted=false;camOff=!withVideo;
+  $("muteBtn").textContent="🎙 Микрофон";
+  withVideo?show("camBtn"):hide("camBtn");
+  hide("incomingCallActions");show("activeCallActions");
+  $("callTitle").textContent=(withVideo?"📹 Видеозвонок: ":"📞 Звонок: ")+friendNickname;
+  $("callState").textContent="Вызов...";
+  show("callOverlay");
+  activeCallChatId=chatId;
+
+  pc=createPeerConnection(chatId,friend);
+  const offer=await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  await set(ref(db,"calls/"+chatId),{
+   callerUid:me.uid,calleeUid:friend,type:withVideo?"video":"audio",status:"ringing",
+   offer:{type:offer.type,sdp:offer.sdp},updatedAt:Date.now()
+  });
+
+  if(stopCallSignal){stopCallSignal();stopCallSignal=null}
+  stopCallSignal=onValue(ref(db,"calls/"+chatId),async snap=>{
+   if(!snap.exists()){cleanupCall(false);return}
+   const v=snap.val();
+   if(v.status==="rejected"||v.status==="ended"){cleanupCall(false);toast("Звонок завершён.");return}
+   if(v.answer&&pc&&!pc.currentRemoteDescription){
+    await pc.setRemoteDescription(new RTCSessionDescription(v.answer));
+    $("callState").textContent="В разговоре";
+   }
+  });
+ }catch(e){cleanupCall(true);toast("Не удалось начать звонок: "+(e?.message||e))}
+}
+
+function listenIncomingCall(targetChatId){
+ if(stopCallSignal){stopCallSignal();stopCallSignal=null}
+ stopCallSignal=onValue(ref(db,"calls/"+targetChatId),snap=>{
+  if(!snap.exists())return;
+  const v=snap.val();
+  if(v.calleeUid===me?.uid&&v.status==="ringing"&&v.offer&&!pc){
+   pendingIncoming={chatId:targetChatId,...v};
+   $("callTitle").textContent=(v.type==="video"?"📹 Входящий видеозвонок":"📞 Входящий звонок");
+   $("callState").textContent="Ответить?";
+   show("incomingCallActions");hide("activeCallActions");
+   show("callOverlay");
+  }
+ });
+}
+
+$("acceptCallBtn").onclick=async()=>{
+ if(!pendingIncoming||!me)return;
+ const inc=pendingIncoming;pendingIncoming=null;activeCallChatId=inc.chatId;
+ try{
+  const withVideo=inc.type==="video";
+  localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:withVideo});
+  $("localVideo").srcObject=localStream;
+  $("remoteVideo").srcObject=null;
+  micMuted=false;camOff=!withVideo;
+  withVideo?show("camBtn"):hide("camBtn");
+  hide("incomingCallActions");show("activeCallActions");
+  $("callState").textContent="Соединение...";
+  pc=createPeerConnection(inc.chatId,inc.callerUid);
+  await pc.setRemoteDescription(new RTCSessionDescription(inc.offer));
+  const ans=await pc.createAnswer();
+  await pc.setLocalDescription(ans);
+  await update(ref(db,"calls/"+inc.chatId),{status:"accepted",answer:{type:ans.type,sdp:ans.sdp}});
+  $("callState").textContent="В разговоре";
+ }catch(e){cleanupCall(true);toast("Ошибка ответа: "+(e?.message||e))}
+};
+
+$("rejectCallBtn").onclick=async()=>{
+ const target=pendingIncoming?.chatId||activeCallChatId;
+ if(target)await update(ref(db,"calls/"+target),{status:"rejected"}).catch(()=>{});
+ cleanupCall(false);
+};
+$("hangupBtn").onclick=()=>cleanupCall(true);
+$("muteBtn").onclick=()=>{
+ if(!localStream)return;
+ micMuted=!micMuted;
+ localStream.getAudioTracks().forEach(t=>t.enabled=!micMuted);
+ $("muteBtn").textContent=micMuted?"🔇 Выкл":"🎙 Микрофон";
+};
+$("camBtn").onclick=()=>{
+ if(!localStream)return;
+ camOff=!camOff;
+ localStream.getVideoTracks().forEach(t=>t.enabled=!camOff);
+ $("camBtn").textContent=camOff?"📷 Выкл":"📷 Камера";
+};
+
+function cleanupCall(notifyRemote){
+ const target=activeCallChatId||pendingIncoming?.chatId;
+ pendingIncoming=null;activeCallChatId=null;
+ if(stopIceRemote){stopIceRemote();stopIceRemote=null}
+ if(pc){try{pc.close()}catch{}pc=null}
+ if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}
+ $("localVideo").srcObject=null;$("remoteVideo").srcObject=null;
+ hide("callOverlay");
+ if(notifyRemote&&target)remove(ref(db,"calls/"+target)).catch(()=>{});
+}
+
+$("audioCallBtn").onclick=()=>startCall(false);
+$("videoCallBtn").onclick=()=>startCall(true);
+
+/* Админ-панель */
 async function initAdminPanel(){
  isOwner=me.uid===OWNER_UID;isAdmin=isOwner;
  if(!isOwner){try{isAdmin=(await get(ref(db,"admins/"+me.uid))).val()===true}catch{}}
