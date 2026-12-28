@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#090507">
-<title>Dydap 4.3</title>
+<title>Dydap 4.4</title>
 <style>
 *{box-sizing:border-box}
 :root{
@@ -76,6 +76,7 @@ button.danger{background:#632d50;color:#ffe1ef;padding:9px 12px;border-radius:10
 .onlineDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#39d98a;margin-right:5px}
 .offlineDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#82768f;margin-right:5px}
 .presenceText{font-size:11px;color:var(--muted);margin-top:3px}
+.typingText{color:#c49aff;font-weight:650}
 #stickerPanel{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:10px;margin:7px 0;display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
 .stickerChoice{background:var(--card2);border-radius:10px;padding:9px 3px;font-size:25px}
 .stickerChoice:active{transform:scale(.94)}
@@ -86,15 +87,8 @@ button.danger{background:#632d50;color:#ffe1ef;padding:9px 12px;border-radius:10
 
 /* PERSONAL BLOOD THEME — ONLY OWNER */
 html.personal-red-theme{
- --bg:#070406;
- --surface:#151014;
- --card:#201519;
- --card2:#32151e;
- --blue:#ff3154;
- --blue2:#a80d2e;
- --text:#fff5f6;
- --muted:#b99ca3;
- --border:#692033;
+ --bg:#070406;--surface:#151014;--card:#201519;--card2:#32151e;
+ --blue:#ff3154;--blue2:#a80d2e;--text:#fff5f6;--muted:#b99ca3;--border:#692033;
  color-scheme:dark;
 }
 html.personal-red-theme body{background:#070406;color:#fff5f6}
@@ -150,7 +144,7 @@ html.personal-red-theme ::selection{background:#b7193b;color:white}
 <section id="messenger" class="hidden">
 <div class="panel"><div class="row">
 <div class="avatar" id="myAvatar">D</div>
-<div style="flex:1;min-width:0"><b id="myName">Пользователь</b><div class="muted">Dydap 4.3</div></div>
+<div style="flex:1;min-width:0"><b id="myName">Пользователь</b><div class="muted">Dydap 4.4</div></div>
 <button class="secondary settingsButton" id="settingsOpen">⚙️ Настройки</button>
 </div></div>
 
@@ -158,7 +152,11 @@ html.personal-red-theme ::selection{background:#b7193b;color:white}
 <div class="row"><button class="secondary" id="settingsBack">← Назад</button><h2 style="flex:1">Настройки</h2></div>
 <div class="panel">
 <div class="item"><div class="user"><div class="avatar">👤</div><div><b>Мой профиль</b><div class="muted">Имя и информация аккаунта</div></div></div><button class="small" id="settingsProfile">Открыть</button></div>
-<div class="item"><div class="user"><div class="avatar">🚪</div><div><b>Выйти из аккаунта</b><div class="muted">Завершить текущий сеанс</div></div></div><button class="danger" id="settingsLogout">Выйти</button></div>
+<div style="margin-top:12px">
+<div class="muted">Изменить никнейм (1–40 символов)</div>
+<div class="row"><input id="newNickname" maxlength="40" placeholder="Новый никнейм"><button class="small" id="saveNickname">Сохранить</button></div>
+</div>
+<div class="item" style="margin-top:12px"><div class="user"><div class="avatar">🚪</div><div><b>Выйти из аккаунта</b><div class="muted">Завершить текущий сеанс</div></div></div><button class="danger" id="settingsLogout">Выйти</button></div>
 </div>
 </section>
 
@@ -179,7 +177,7 @@ html.personal-red-theme ::selection{background:#b7193b;color:white}
 <div class="presenceText" id="profilePresence"></div>
 <div class="badges" id="profileBadges"></div>
 <div class="muted" id="profileInfo"></div>
-<div id="profileActions" style="margin-top:15px"></div>
+<div id="profileActions" style="margin-top:15px;display:flex;flex-direction:column;gap:8px"></div>
 </div>
 </section>
 
@@ -240,8 +238,9 @@ function applyPersonalTheme(user){
 }
 
 const stickers=["😀","😂","🥹","😍","😎","😭","🤔","🥳","❤️","💜","🔥","👍","👑","✨","🐱","🐸","🌸","🍕","💯","🎉","⭐","🫶","🙌","😴"];
-let me=null,friend=null,friendNickname="",chatId=null,profileReturn="friends",stopMessages=null,stopFriends=null,stopRequests=null,stopAdminList=null,stopConnection=null,stopFriendPresence=null,stopProfilePresence=null,pendingNickname="",replyTarget=null,toastTimer=null,isOwner=false,isAdmin=false;
+let me=null,myProfile=null,friend=null,friendNickname="",chatId=null,profileReturn="friends",stopMessages=null,stopFriends=null,stopRequests=null,stopAdminList=null,stopConnection=null,stopFriendPresence=null,stopProfilePresence=null,pendingNickname="",replyTarget=null,toastTimer=null,typingTimer=null,isOwner=false,isAdmin=false;
 const presenceStops=new Map();
+const usersCache=new Map();
 const reactionSet=["❤️","😂","🔥","👍","😮","👏"];
 
 function show(id){$(id).classList.remove("hidden")}
@@ -251,6 +250,16 @@ function initials(name){return (name||"D").slice(0,1).toUpperCase()}
 function errorText(e){console.error(e);return e?.code==="PERMISSION_DENIED"?"Firebase запретил действие. Проверь Rules.":e?.message||"Неизвестная ошибка"}
 function empty(t){return `<div class="empty">${clean(t)}</div>`}
 function toast(t){$("toast").textContent=t;show("toast");clearTimeout(toastTimer);toastTimer=setTimeout(()=>hide("toast"),2400)}
+
+async function getUserCached(uid,force=false){
+ if(!force&&usersCache.has(uid))return usersCache.get(uid);
+ const snap=await get(ref(db,"users/"+uid));
+ if(!snap.exists())return null;
+ const u=snap.val();
+ usersCache.set(uid,u);
+ return u;
+}
+
 function stopPresenceListeners(){
  if(stopConnection){stopConnection();stopConnection=null}
  if(stopFriendPresence){stopFriendPresence();stopFriendPresence=null}
@@ -261,12 +270,13 @@ function stopAll(){
  [stopMessages,stopFriends,stopRequests,stopAdminList].forEach(fn=>{if(fn)fn()});
  stopMessages=stopFriends=stopRequests=stopAdminList=null;
  stopPresenceListeners();
+ clearTimeout(typingTimer);
 }
 function hideMainSections(){["friendsTab","searchTab","requestsTab","profile","chat","adminPanel","settings"].forEach(hide)}
 
 async function setOffline(){
  if(!me)return;
- try{await set(ref(db,"status/"+me.uid),{state:"offline",lastChanged:Date.now()})}catch(e){console.warn(e)}
+ try{await update(ref(db,"status/"+me.uid),{state:"offline",lastChanged:Date.now(),typingTo:null})}catch(e){console.warn(e)}
 }
 function setupPresence(){
  if(!me)return;
@@ -274,8 +284,8 @@ function setupPresence(){
  stopConnection=onValue(ref(db,".info/connected"),async snap=>{
   if(snap.val()!==true||!me)return;
   try{
-   await onDisconnect(statusRef).set({state:"offline",lastChanged:serverTimestamp()});
-   await set(statusRef,{state:"online",lastChanged:Date.now()});
+   await onDisconnect(statusRef).update({state:"offline",lastChanged:serverTimestamp(),typingTo:null});
+   await update(statusRef,{state:"online",lastChanged:Date.now()});
    $("status").textContent="● В сети";
   }catch(e){console.warn("Presence:",e)}
  });
@@ -291,6 +301,10 @@ function listenPresence(uid,targetId){
  if(!target)return null;
  return onValue(ref(db,"status/"+uid),snap=>{
   const s=snap.val();
+  if(targetId==="friendPresence"&&s?.typingTo===me?.uid){
+   target.innerHTML='<span class="onlineDot"></span><span class="typingText">печатает...</span>';
+   return;
+  }
   if(s?.state==="online")target.innerHTML='<span class="onlineDot"></span>В сети';
   else target.innerHTML='<span class="offlineDot"></span>'+clean(formatLastSeen(s?.lastChanged));
  },()=>{target.textContent="Статус недоступен"});
@@ -314,7 +328,7 @@ $("settingsLogout").onclick=async()=>{
 onAuthStateChanged(auth,async user=>{
  stopAll();applyPersonalTheme(user);
  if(!user){
-  me=null;isOwner=false;isAdmin=false;
+  me=null;myProfile=null;isOwner=false;isAdmin=false;usersCache.clear();
   hide("adminEntry");hide("adminPanel");hide("messenger");show("auth");
   $("status").textContent="Не авторизован";return;
  }
@@ -322,17 +336,32 @@ onAuthStateChanged(auth,async user=>{
  try{
   const profileRef=ref(db,"users/"+me.uid);let snap=await get(profileRef);
   if(!snap.exists()){
-   await set(profileRef,{uid:me.uid,nickname:pendingNickname||user.email?.split("@")[0]||"Пользователь",createdAt:Date.now()});
+   const data={uid:me.uid,nickname:(pendingNickname||user.email?.split("@")[0]||"Пользователь").slice(0,40),createdAt:Date.now()};
+   await set(profileRef,data);
    snap=await get(profileRef);
   }
-  const profile=snap.val();
-  $("myName").textContent=profile.nickname;
-  $("myAvatar").textContent=initials(profile.nickname);
+  myProfile=snap.val();
+  usersCache.set(me.uid,myProfile);
+  $("myName").textContent=myProfile.nickname;
+  $("myAvatar").textContent=initials(myProfile.nickname);
   $("status").textContent="● В сети";
   show("messenger");hide("auth");
   setupPresence();loadFriends();loadRequests();await initAdminPanel();
  }catch(e){$("authError").textContent=errorText(e)}
 });
+
+$("saveNickname").onclick=async()=>{
+ if(!me||!myProfile)return;
+ const nick=$("newNickname").value.trim();
+ if(!nick||nick.length>40){toast("Никнейм должен быть от 1 до 40 символов.");return}
+ try{
+  const updated={...myProfile,nickname:nick};
+  await set(ref(db,"users/"+me.uid),updated);
+  myProfile=updated;usersCache.set(me.uid,updated);
+  $("myName").textContent=nick;$("myAvatar").textContent=initials(nick);$("newNickname").value="";
+  toast("Никнейм обновлён!");
+ }catch(e){toast(errorText(e))}
+};
 
 document.querySelectorAll("[data-tab]").forEach(btn=>btn.onclick=()=>switchTab(btn.dataset.tab));
 function switchTab(tab){
@@ -368,11 +397,10 @@ async function openProfile(uid,nickname,backTo="friends"){
  if(stopProfilePresence){stopProfilePresence();stopProfilePresence=null}
  if(uid!==me.uid)stopProfilePresence=listenPresence(uid,"profilePresence");
  try{
-  const [userSnap,adminSnap,scamSnap,ownerBadgeSnap]=await Promise.all([
-   get(ref(db,"users/"+uid)),get(ref(db,"admins/"+uid)),get(ref(db,"scamLabels/"+uid)),get(ref(db,"ownerBadgeVisible"))
+  const [u,adminSnap,scamSnap,ownerBadgeSnap]=await Promise.all([
+   getUserCached(uid,true),get(ref(db,"admins/"+uid)),get(ref(db,"scamLabels/"+uid)),get(ref(db,"ownerBadgeVisible"))
   ]);
-  if(!userSnap.exists())throw new Error("Пользователь не найден.");
-  const u=userSnap.val();
+  if(!u)throw new Error("Пользователь не найден.");
   $("profileName").textContent=u.nickname||nickname||"Пользователь";
   $("profileAvatar").textContent=initials(u.nickname||nickname);
   $("profileInfo").textContent="В Dydap с "+new Date(u.createdAt||Date.now()).toLocaleDateString("ru-RU");
@@ -387,21 +415,31 @@ async function openProfile(uid,nickname,backTo="friends"){
    const b=document.createElement("button");b.className="primary";b.textContent="Добавить в друзья";b.onclick=()=>sendRequest(uid);actions.appendChild(b);
   }else if(uid!==me.uid){
    const b=document.createElement("button");b.className="primary";b.textContent="Написать";b.onclick=()=>openChat(uid,u.nickname||"Пользователь");actions.appendChild(b);
+   const rm=document.createElement("button");rm.className="danger";rm.textContent="Удалить из друзей";rm.onclick=()=>removeFriend(uid);actions.appendChild(rm);
   }
   if(isOwner&&!isScam){
-   const b=document.createElement("button");b.className="danger";b.textContent="Поставить SCAM навсегда";b.style.marginTop="10px";b.onclick=()=>markScam(uid);actions.appendChild(b);
+   const b=document.createElement("button");b.className="danger";b.textContent="Поставить SCAM навсегда";b.onclick=()=>markScam(uid);actions.appendChild(b);
   }
   if(isOwner&&isTargetAdmin){
-   const b=document.createElement("button");b.className="danger";b.textContent="Снять ADMINS";b.style.marginTop="10px";b.onclick=()=>removeAdmin(uid);actions.appendChild(b);
+   const b=document.createElement("button");b.className="danger";b.textContent="Снять ADMINS";b.onclick=()=>removeAdmin(uid);actions.appendChild(b);
   }
   if(isOwner&&isTargetOwner){
-   const b=document.createElement("button");b.className="secondary";b.textContent=ownerVisible?"Скрыть метку OWNER":"Показать метку OWNER";b.style.marginTop="10px";b.onclick=toggleOwnerBadge;actions.appendChild(b);
+   const b=document.createElement("button");b.className="secondary";b.textContent=ownerVisible?"Скрыть метку OWNER":"Показать метку OWNER";b.onclick=toggleOwnerBadge;actions.appendChild(b);
   }
  }catch(e){$("profileInfo").textContent=errorText(e)}
 }
 
 function isFriend(uid){return window.__friendIds?.has(uid)||false}
 window.__friendIds=new Set();
+
+async function removeFriend(uid){
+ if(!confirm("Удалить пользователя из друзей?"))return;
+ try{
+  await set(ref(db,"friends/"+me.uid+"/"+uid),null);
+  toast("Удалён из друзей.");
+  openProfile(uid,$("profileName").textContent,profileReturn);
+ }catch(e){toast(errorText(e))}
+}
 
 async function markScam(uid){
  if(!isOwner){toast("Только владелец может ставить SCAM.");return}
@@ -423,15 +461,16 @@ $("toggleOwnerBadge").onclick=toggleOwnerBadge;
 function loadFriends(){
  stopFriends=onValue(ref(db,"friends/"+me.uid),async snap=>{
   const list=$("friendsList");list.innerHTML="";
-  window.__friendIds=new Set(snap.exists()?Object.keys(snap.val()):[]);
-  if(!snap.exists()){list.innerHTML=empty("Пока нет друзей. Найди кого-нибудь!");return}
-  const currentIds=new Set(Object.keys(snap.val()));
+  const ids=snap.exists()?Object.keys(snap.val()).filter(k=>snap.val()[k]===true):[];
+  window.__friendIds=new Set(ids);
+  if(!ids.length){list.innerHTML=empty("Пока нет друзей. Найди кого-нибудь!");return}
+  const currentIds=new Set(ids);
   for(const [uid,stop] of presenceStops){if(!currentIds.has(uid)){stop();presenceStops.delete(uid)}}
-  for(const uid of Object.keys(snap.val())){
+  for(const uid of ids){
    try{
-    const us=await get(ref(db,"users/"+uid));if(!us.exists())continue;
-    const u=us.val(),el=document.createElement("div");el.className="item";
-    el.innerHTML=`<div class="user"><div class="avatar">${clean(initials(u.nickname))}</div><div><b>${clean(u.nickname)}</b><div class="presenceText friendStatus" id="friendStatus_${clean(uid)}">Проверка статуса...</div></div></div><div class="row"><button class="small profileBtn">Профиль</button><button class="small chatBtn">Чат</button></div>`;
+    const u=await getUserCached(uid);if(!u)continue;
+    const el=document.createElement("div");el.className="item";
+    el.innerHTML=`<div class="user"><div class="avatar">${clean(initials(u.nickname))}</div><div><b>${clean(u.nickname)}</b><div class="presenceText friendStatus">Проверка статуса...</div></div></div><div class="row"><button class="small profileBtn">Профиль</button><button class="small chatBtn">Чат</button></div>`;
     el.querySelector(".profileBtn").onclick=()=>openProfile(uid,u.nickname,"friends");
     el.querySelector(".chatBtn").onclick=()=>openChat(uid,u.nickname);
     list.appendChild(el);
@@ -454,11 +493,12 @@ function loadRequests(){
   if(!snap.exists()){list.innerHTML=empty("Новых заявок пока нет.");return}
   for(const [requestId,r] of Object.entries(snap.val())){
    try{
-    const us=await get(ref(db,"users/"+r.from));if(!us.exists())continue;
-    const u=us.val(),el=document.createElement("div");el.className="item";
-    el.innerHTML=`<div class="user"><div class="avatar">${clean(initials(u.nickname))}</div><b>${clean(u.nickname)}</b></div><div class="row"><button class="small profileBtn">Профиль</button><button class="small acceptBtn">Принять</button></div>`;
+    const u=await getUserCached(r.from);if(!u)continue;
+    const el=document.createElement("div");el.className="item";
+    el.innerHTML=`<div class="user"><div class="avatar">${clean(initials(u.nickname))}</div><b>${clean(u.nickname)}</b></div><div class="row"><button class="small profileBtn">Профиль</button><button class="small acceptBtn">Принять</button><button class="danger declineBtn">✕</button></div>`;
     el.querySelector(".profileBtn").onclick=()=>openProfile(r.from,u.nickname,"requests");
     el.querySelector(".acceptBtn").onclick=()=>acceptRequest(requestId,r.from);
+    el.querySelector(".declineBtn").onclick=()=>declineRequest(requestId);
     list.appendChild(el);
    }catch(e){console.error(e)}
   }
@@ -479,6 +519,12 @@ async function acceptRequest(requestId,uid){
   toast("Теперь вы друзья!");
  }catch(e){toast(errorText(e))}
 }
+async function declineRequest(requestId){
+ try{
+  await set(ref(db,"friendRequests/"+me.uid+"/"+requestId),null);
+  toast("Заявка отклонена.");
+ }catch(e){toast(errorText(e))}
+}
 
 $("searchInput").oninput=async()=>{
  const query=$("searchInput").value.trim().toLowerCase(),results=$("searchResults");
@@ -486,7 +532,7 @@ $("searchInput").oninput=async()=>{
  try{
   const snap=await get(ref(db,"users"));if(!snap.exists())return;
   snap.forEach(child=>{
-   const u=child.val();
+   const u=child.val();usersCache.set(child.key,u);
    if(u.uid!==me.uid&&(u.nickname||"").toLowerCase().includes(query)){
     const el=document.createElement("div");el.className="item";
     el.innerHTML=`<div class="user"><div class="avatar">${clean(initials(u.nickname))}</div><b>${clean(u.nickname)}</b></div><div class="row"><button class="small profileBtn">Профиль</button><button class="small addBtn">Добавить</button></div>`;
@@ -498,7 +544,6 @@ $("searchInput").oninput=async()=>{
  }catch(e){results.textContent=errorText(e)}
 };
 
-/* Открытие чата: сбрасываем состояние прокрутки для нового диалога */
 async function openChat(uid,nickname){
  friend=uid;friendNickname=nickname;chatId=[me.uid,uid].sort().join("_");
  $("friendName").textContent=nickname;
@@ -538,63 +583,33 @@ function markIncomingAsRead(entries){
  });
 }
 
-/* Исправленный рендер: сохраняет позицию чтения и не дёргает чат вниз */
 function renderMessages(snap){
  const box=$("messages");
- const oldTop=box.scrollTop;
- const oldHeight=box.scrollHeight;
- const clientHeight=box.clientHeight;
-
+ const oldTop=box.scrollTop,oldHeight=box.scrollHeight,clientHeight=box.clientHeight;
  const firstRender=box.dataset.initialized!=="true";
  const wasAtBottom=firstRender||(oldHeight-clientHeight-oldTop<80);
-
  const renderId=Number(box.dataset.renderId||0)+1;
  box.dataset.renderId=String(renderId);
 
- const entries=snap.exists()
-  ?Object.entries(snap.val()).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0))
-  :[];
-
+ const entries=snap.exists()?Object.entries(snap.val()).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0)):[];
  box.innerHTML="";
 
  for(const [id,m] of entries){
   const el=document.createElement("div");
   el.className="msg"+(m.from===me.uid?" mine":"");
-
-  const quote=m.replyTo
-   ?`<div class="replyQuote">↪ ${clean(m.replyTo.nickname)}: ${clean(m.replyTo.text)}</div>`
-   :"";
-
-  const body=m.type==="sticker"
-   ?`<div class="stickerMessage">${clean(m.text)}</div>`
-   :`<div>${clean(m.text)}</div>`;
-
+  const quote=m.replyTo?`<div class="replyQuote">↪ ${clean(m.replyTo.nickname)}: ${clean(m.replyTo.text)}</div>`:"";
+  const body=m.type==="sticker"?`<div class="stickerMessage">${clean(m.text)}</div>`:`<div>${clean(m.text)}</div>`;
   let receipt="";
   if(m.from===me.uid){
    const read=m.readBy?.[friend]===true;
    receipt=`<span class="msgStatus">${read?"✓✓ Прочитано":"✓ Отправлено"}</span>`;
   }
-
-  el.innerHTML=`
-   <small>${clean(m.nickname||"Пользователь")}</small>
-   ${quote}
-   ${body}
-   <div class="reactions"></div>
-   ${receipt}
-   <div class="msgActions">
-    <button data-reply>↩ Ответить</button>
-    <button data-react>😊 Реакция</button>
-   </div>
-  `;
-
+  el.innerHTML=`<small>${clean(m.nickname||"Пользователь")}</small>${quote}${body}<div class="reactions"></div>${receipt}<div class="msgActions"><button data-reply>↩ Ответить</button><button data-react>😊 Реакция</button></div>`;
   el.querySelector("[data-reply]").onclick=()=>setReply(id,m);
   el.querySelector("[data-react]").onclick=()=>chooseReaction(id);
 
   const reactions=m.reactions||{},counts={};
-  Object.entries(reactions).forEach(([uid,emoji])=>{
-   counts[emoji]=(counts[emoji]||0)+1;
-  });
-
+  Object.entries(reactions).forEach(([uid,emoji])=>{counts[emoji]=(counts[emoji]||0)+1});
   const rbox=el.querySelector(".reactions");
   Object.entries(counts).forEach(([emoji,count])=>{
    const b=document.createElement("button");
@@ -603,22 +618,14 @@ function renderMessages(snap){
    b.onclick=()=>setReaction(id,emoji);
    rbox.appendChild(b);
   });
-
   box.appendChild(el);
  }
 
  requestAnimationFrame(()=>{
   if(box.dataset.renderId!==String(renderId))return;
-
-  if(wasAtBottom){
-   box.scrollTop=box.scrollHeight;
-  }else{
-   box.scrollTop=oldTop;
-  }
-
+  box.scrollTop=wasAtBottom?box.scrollHeight:oldTop;
   box.dataset.initialized="true";
  });
-
  markIncomingAsRead(entries);
 }
 
@@ -665,7 +672,13 @@ async function sendSticker(emoji){
  }catch(e){$("chatError").textContent=errorText(e)}
 }
 
+async function clearTyping(){
+ if(!me)return;
+ try{await update(ref(db,"status/"+me.uid),{typingTo:null})}catch(e){}
+}
+
 $("back").onclick=()=>{
+ clearTyping();
  if(stopMessages){stopMessages();stopMessages=null}
  if(stopFriendPresence){stopFriendPresence();stopFriendPresence=null}
  hide("chat");show("mainTabs");show("friendsTab");clearReply();
@@ -682,11 +695,17 @@ async function sendMessage(){
   const data={from:me.uid,nickname:$("myName").textContent,text:message,createdAt:Date.now(),readBy:{[me.uid]:true}};
   if(replyTarget)data.replyTo={...replyTarget};
   await push(ref(db,"chatMessages/"+chatId),data);
-  $("messageInput").value="";clearReply();
+  $("messageInput").value="";clearReply();clearTyping();
  }catch(e){$("chatError").textContent=errorText(e)}
 }
 $("send").onclick=sendMessage;
 $("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage()});
+$("messageInput").addEventListener("input",async()=>{
+ if(!me||!friend)return;
+ try{await update(ref(db,"status/"+me.uid),{typingTo:friend})}catch(e){}
+ clearTimeout(typingTimer);
+ typingTimer=setTimeout(clearTyping,2200);
+});
 
 /* Админ-панель */
 async function initAdminPanel(){
@@ -748,7 +767,7 @@ $("addAdmin").onclick=addAdmin;
 async function removeAdmin(uid){
  if(!isOwner){toast("Только владелец может снимать администраторов.");return}
  if(!confirm("Снять роль ADMINS у этого пользователя?"))return;
- try{await set(ref(db,"admins/"+uid),null);toast("Роль ADMINS снята.")}
+ try{await set(ref(db,"admins/"+uid),false);toast("Роль ADMINS снята.")}
  catch(e){toast(errorText(e))}
 }
 
@@ -769,6 +788,7 @@ async function searchAdminUsers(query){
   const matches=[];
   snap.forEach(child=>{
    const u=child.val()||{},uid=child.key,nick=String(u.nickname||"");
+   usersCache.set(uid,u);
    if(uid.toLowerCase().includes(query)||nick.toLowerCase().includes(query))matches.push({uid,nickname:nick||"Без никнейма"});
   });
   box.innerHTML="";
