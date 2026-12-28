@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#090507">
-<title>Dydap 4.5</title>
+<title>Dydap 4.6</title>
 <style>
 *{box-sizing:border-box}
 :root{
@@ -25,6 +25,7 @@ h2{font-size:19px;margin:17px 3px 12px}
 p{line-height:1.45}
 .muted{color:var(--muted);font-size:12px}
 input{width:100%;padding:13px;border:1px solid var(--border);border-radius:12px;background:#160e21;color:white;margin:5px 0;outline:none;font-size:14px}
+input[type="checkbox"]{width:auto;margin:0;accent-color:var(--blue)}
 input:focus{border-color:var(--blue);box-shadow:0 0 0 2px #a56bff20}
 button.primary{background:linear-gradient(135deg,#b77cff,#793ce0);color:white;padding:12px 15px;border-radius:12px;font-weight:750}
 button.secondary{background:var(--card2);color:#f0e2ff;padding:10px 13px;border-radius:11px}
@@ -87,6 +88,7 @@ audio{width:100%;max-width:260px;height:34px;margin-top:4px;display:block}
 .chatComposer{display:flex;gap:6px;align-items:center}
 #stickerToggle{width:44px;height:44px;padding:0;font-size:21px;flex-shrink:0}
 .settingsButton{font-size:13px}
+.checkRow{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12px;color:var(--muted)}
 @media(min-width:600px){main{padding:20px}#messages{height:55vh}}
 
 /* PERSONAL BLOOD THEME — ONLY OWNER */
@@ -142,6 +144,7 @@ html.personal-red-theme ::selection{background:#b7193b;color:white}
 <input id="password" type="password" placeholder="Пароль">
 <input id="nickname" placeholder="Твой никнейм">
 <input id="username" placeholder="Username (a-z, 0-9, _, 3–24)">
+<label class="checkRow"><input id="rememberAccount" type="checkbox"> Запомнить пароль для быстрого переключения аккаунтов</label>
 <button class="primary" id="register" style="width:100%;margin-top:8px">Создать аккаунт</button>
 <button class="secondary" id="login" style="width:100%;margin-top:8px">Войти в аккаунт</button>
 <p id="authError" class="muted"></p></div></section>
@@ -156,20 +159,36 @@ html.personal-red-theme ::selection{background:#b7193b;color:white}
 <section id="settings" class="hidden">
 <div class="row"><button class="secondary" id="settingsBack">← Назад</button><h2 style="flex:1">Настройки</h2></div>
 <div class="panel">
-<div class="item"><div class="user"><div class="avatar">👤</div><div><b>Мой профиль</b><div class="muted">Имя, @username и аватар</div></div></div><button class="small" id="settingsProfile">Открыть</button></div>
-<div style="margin-top:12px">
-<div class="muted">Изменить никнейм (1–40 символов)</div>
+<div class="item"><div class="user"><div class="avatar">👤</div><div><b>Мой профиль</b><div class="muted">Просмотр страницы профиля</div></div></div><button class="small" id="settingsProfile">Открыть</button></div>
+<div class="item"><div class="user"><div class="avatar">✏️</div><div><b>Редактор профиля</b><div class="muted">Никнейм, @username и аватарка</div></div></div><button class="primary" id="profileEditorOpen">Редактор профиля</button></div>
+<div class="item"><div class="user"><div class="avatar">🚪</div><div><b>Выйти из аккаунта</b><div class="muted">Завершить текущий сеанс</div></div></div><button class="danger" id="settingsLogout">Выйти</button></div>
+</div>
+<h2>Аккаунты</h2>
+<div class="panel">
+<div id="savedAccountsList"></div>
+<button class="secondary" id="addAccountBtn" style="width:100%;margin-top:8px">+ Добавить / сменить аккаунт</button>
+</div>
+</section>
+
+<section id="profileEditor" class="hidden">
+<div class="row"><button class="secondary" id="profileEditorBack">← Назад</button><h2 style="flex:1">Редактор профиля</h2></div>
+<div class="panel">
+<div class="row" style="margin-bottom:12px">
+<div class="avatar profile-avatar" id="editorAvatar" style="margin-bottom:0">?</div>
+<div><b id="editorCurrentNick">Пользователь</b><div class="muted" id="editorCurrentUser">@user</div></div>
+</div>
+<div style="margin-top:10px">
+<div class="muted">Никнейм (1–40 символов)</div>
 <div class="row"><input id="newNickname" maxlength="40" placeholder="Новый никнейм"><button class="small" id="saveNickname">Сохранить</button></div>
 </div>
 <div style="margin-top:12px">
-<div class="muted">Изменить @username (3–24 символа: a-z, 0-9, _)</div>
+<div class="muted">@username (3–24 символа: a-z, 0-9, _)</div>
 <div class="row"><input id="newUsername" maxlength="24" placeholder="new_username"><button class="small" id="saveUsername">Сохранить</button></div>
 </div>
 <div style="margin-top:12px">
 <div class="muted">Аватарка (сжимается автоматически)</div>
 <div class="row"><input id="avatarInput" type="file" accept="image/*"><button class="danger" id="removeAvatar">Удалить</button></div>
 </div>
-<div class="item" style="margin-top:12px"><div class="user"><div class="avatar">🚪</div><div><b>Выйти из аккаунта</b><div class="muted">Завершить текущий сеанс</div></div></div><button class="danger" id="settingsLogout">Выйти</button></div>
 </div>
 </section>
 
@@ -248,13 +267,14 @@ const firebaseConfig={
 };
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),$=id=>document.getElementById(id);
 const OWNER_UID="ii7QAccG7VdStwHzzNMkiAo1qVn2";
+const ACCOUNTS_KEY="dydap_saved_accounts_v1";
 
 function applyPersonalTheme(user){
  document.documentElement.classList.toggle("personal-red-theme",user?.uid===OWNER_UID);
 }
 
 const stickers=["😀","😂","🥹","😍","😎","😭","🤔","🥳","❤️","💜","🔥","👍","👑","✨","🐱","🐸","🌸","🍕","💯","🎉","⭐","🫶","🙌","😴"];
-let me=null,myProfile=null,friend=null,friendNickname="",chatId=null,profileReturn="friends",stopMessages=null,stopFriends=null,stopRequests=null,stopAdminList=null,stopConnection=null,stopFriendPresence=null,stopProfilePresence=null,pendingProfile=null,replyTarget=null,toastTimer=null,typingTimer=null,isOwner=false,isAdmin=false;
+let me=null,myProfile=null,friend=null,friendNickname="",chatId=null,profileReturn="friends",stopMessages=null,stopFriends=null,stopRequests=null,stopAdminList=null,stopConnection=null,stopFriendPresence=null,stopProfilePresence=null,pendingProfile=null,replyTarget=null,toastTimer=null,typingTimer=null,isOwner=false,isAdmin=false,switchingAccount=false;
 let recorder=null,recordChunks=[],recordTimer=null,recordSec=0;
 const presenceStops=new Map();
 const usersCache=new Map();
@@ -269,6 +289,62 @@ function isValidUsername(u){return /^[a-z0-9_]{3,24}$/.test(u)}
 function errorText(e){console.error(e);return e?.code==="PERMISSION_DENIED"?"Firebase запретил действие. Проверь Rules.":e?.message||"Неизвестная ошибка"}
 function empty(t){return `<div class="empty">${clean(t)}</div>`}
 function toast(t){$("toast").textContent=t;show("toast");clearTimeout(toastTimer);toastTimer=setTimeout(()=>hide("toast"),2400)}
+
+function loadSavedAccounts(){
+ try{return JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||"[]")}catch(e){return[]}
+}
+function saveAccountsList(list){
+ try{localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(list))}catch(e){}
+}
+function upsertSavedAccount(entry){
+ const list=loadSavedAccounts().filter(a=>a.uid!==entry.uid&&a.email!==entry.email);
+ const prev=loadSavedAccounts().find(a=>a.uid===entry.uid);
+ list.unshift({...prev,...entry,password:entry.password!==undefined?entry.password:prev?.password||""});
+ saveAccountsList(list.slice(0,8));
+ renderSavedAccounts();
+}
+function removeSavedAccount(uid){
+ saveAccountsList(loadSavedAccounts().filter(a=>a.uid!==uid));
+ renderSavedAccounts();
+}
+function renderSavedAccounts(){
+ const box=$("savedAccountsList");
+ if(!box)return;
+ const list=loadSavedAccounts();
+ if(!list.length){box.innerHTML=empty("Сохранённых аккаунтов пока нет.");return}
+ box.innerHTML="";
+ list.forEach(acc=>{
+  const isCurrent=me?.uid===acc.uid;
+  const el=document.createElement("div");el.className="item";
+  el.innerHTML=`<div class="user"><div class="avatar accAv"></div><div><b>${clean(acc.nickname||acc.email)}</b><div class="muted">${acc.username?"@"+clean(acc.username)+" · ":""}${clean(acc.email)}${isCurrent?" · активен":""}</div></div></div><div class="row">${isCurrent?'<span class="muted">Текущий</span>':'<button class="small switchBtn">Войти</button>'}<button class="danger delAccBtn">✕</button></div>`;
+  renderAvatar(el.querySelector(".accAv"),acc,acc.nickname||acc.email);
+  const sw=el.querySelector(".switchBtn");
+  if(sw)sw.onclick=()=>switchToAccount(acc);
+  el.querySelector(".delAccBtn").onclick=()=>removeSavedAccount(acc.uid);
+  box.appendChild(el);
+ });
+}
+async function switchToAccount(acc){
+ if(!acc?.email)return;
+ if(acc.password){
+  switchingAccount=true;
+  try{
+   await setOffline();
+   await signOut(auth);
+   await signInWithEmailAndPassword(auth,acc.email,acc.password);
+   toast("Переключено на " + (acc.nickname||acc.email));
+  }catch(e){
+   switchingAccount=false;
+   $("email").value=acc.email;$("password").value="";
+   hide("messenger");show("auth");
+   toast("Не удалось войти автоматически, введи пароль.");
+  }
+ }else{
+  $("email").value=acc.email;$("password").value="";
+  await setOffline();await signOut(auth);
+  toast("Email подставлен — введи пароль.");
+ }
+}
 
 function renderAvatar(el,u,fallbackName="D"){
  if(!el)return;
@@ -302,7 +378,7 @@ function stopAll(){
  clearTimeout(typingTimer);
  stopRecording(false);
 }
-function hideMainSections(){["friendsTab","searchTab","requestsTab","profile","chat","adminPanel","settings"].forEach(hide)}
+function hideMainSections(){["friendsTab","searchTab","requestsTab","profile","chat","adminPanel","settings","profileEditor"].forEach(hide)}
 
 async function setOffline(){
  if(!me)return;
@@ -351,21 +427,31 @@ async function claimUsername(uname,uid,oldUname=""){
  }
 }
 
+let pendingAuthPass="";
 $("register").onclick=async()=>{
  const email=$("email").value.trim(),password=$("password").value,nickname=$("nickname").value.trim(),uname=normalizeUsername($("username").value);
  if(!email||!password||!nickname){$("authError").textContent="Заполни почту, пароль и никнейм.";return}
  if(uname&&!isValidUsername(uname)){$("authError").textContent="Username: 3–24 символа (a-z, 0-9, _).";return}
  try{
   pendingProfile={nickname:nickname.slice(0,40),username:uname};
+  pendingAuthPass=$("rememberAccount").checked?password:"";
   await createUserWithEmailAndPassword(auth,email,password);
- }catch(e){$("authError").textContent=errorText(e);pendingProfile=null}
+ }catch(e){$("authError").textContent=errorText(e);pendingProfile=null;pendingAuthPass=""}
 };
 $("login").onclick=async()=>{
- try{$("authError").textContent="Выполняется вход...";await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}
- catch(e){$("authError").textContent=errorText(e)}
+ const email=$("email").value.trim(),password=$("password").value;
+ try{
+  $("authError").textContent="Выполняется вход...";
+  pendingAuthPass=$("rememberAccount").checked?password:"";
+  await signInWithEmailAndPassword(auth,email,password);
+ }catch(e){$("authError").textContent=errorText(e);pendingAuthPass=""}
 };
 $("settingsLogout").onclick=async()=>{
  if(!confirm("Выйти из аккаунта?"))return;
+ await setOffline();await signOut(auth);
+};
+$("addAccountBtn").onclick=async()=>{
+ $("email").value="";$("password").value="";$("nickname").value="";$("username").value="";$("authError").textContent="";
  await setOffline();await signOut(auth);
 };
 
@@ -376,7 +462,7 @@ onAuthStateChanged(auth,async user=>{
   hide("adminEntry");hide("adminPanel");hide("messenger");show("auth");
   $("status").textContent="Не авторизован";return;
  }
- me=user;
+ me=user;switchingAccount=false;
  try{
   const profileRef=ref(db,"users/"+me.uid);let snap=await get(profileRef);
   if(!snap.exists()){
@@ -393,6 +479,15 @@ onAuthStateChanged(auth,async user=>{
   myProfile=snap.val();
   usersCache.set(me.uid,myProfile);
   syncMyHeader();
+  upsertSavedAccount({
+   uid:me.uid,
+   email:user.email||"",
+   nickname:myProfile.nickname,
+   username:myProfile.username||"",
+   avatar:myProfile.avatar||"",
+   ...(pendingAuthPass?{password:pendingAuthPass}:{})
+  });
+  pendingAuthPass="";
   $("status").textContent="● В сети";
   show("messenger");hide("auth");
   setupPresence();loadFriends();loadRequests();await initAdminPanel();
@@ -403,6 +498,9 @@ function syncMyHeader(){
  $("myName").textContent=myProfile.nickname;
  $("myUsername").textContent=myProfile.username?"@"+myProfile.username:"username не задан";
  renderAvatar($("myAvatar"),myProfile,myProfile.nickname);
+ $("editorCurrentNick").textContent=myProfile.nickname;
+ $("editorCurrentUser").textContent=myProfile.username?"@"+myProfile.username:"username не задан";
+ renderAvatar($("editorAvatar"),myProfile,myProfile.nickname);
 }
 
 $("saveNickname").onclick=async()=>{
@@ -413,7 +511,8 @@ $("saveNickname").onclick=async()=>{
   const updated={...myProfile,nickname:nick};
   await set(ref(db,"users/"+me.uid),updated);
   myProfile=updated;usersCache.set(me.uid,updated);
-  syncMyHeader();$("newNickname").value="";
+  syncMyHeader();upsertSavedAccount({uid:me.uid,email:me.email||"",nickname:nick,username:myProfile.username||"",avatar:myProfile.avatar||""});
+  $("newNickname").value="";
   toast("Никнейм обновлён!");
  }catch(e){toast(errorText(e))}
 };
@@ -427,7 +526,8 @@ $("saveUsername").onclick=async()=>{
   const updated={...myProfile,username:uname};
   await set(ref(db,"users/"+me.uid),updated);
   myProfile=updated;usersCache.set(me.uid,updated);
-  syncMyHeader();$("newUsername").value="";
+  syncMyHeader();upsertSavedAccount({uid:me.uid,email:me.email||"",nickname:myProfile.nickname,username:uname,avatar:myProfile.avatar||""});
+  $("newUsername").value="";
   toast("Username @" + uname + " сохранён!");
  }catch(e){toast(errorText(e))}
 };
@@ -464,7 +564,7 @@ $("avatarInput").onchange=async e=>{
   const updated={...myProfile,avatar};
   await set(ref(db,"users/"+me.uid),updated);
   myProfile=updated;usersCache.set(me.uid,updated);
-  syncMyHeader();
+  syncMyHeader();upsertSavedAccount({uid:me.uid,email:me.email||"",nickname:myProfile.nickname,username:myProfile.username||"",avatar});
   toast("Аватарка обновлена!");
  }catch(err){toast(errorText(err))}
  finally{e.target.value=""}
@@ -476,7 +576,7 @@ $("removeAvatar").onclick=async()=>{
   const updated={...myProfile};delete updated.avatar;
   await set(ref(db,"users/"+me.uid),updated);
   myProfile=updated;usersCache.set(me.uid,updated);
-  syncMyHeader();
+  syncMyHeader();upsertSavedAccount({uid:me.uid,email:me.email||"",nickname:myProfile.nickname,username:myProfile.username||"",avatar:""});
   toast("Аватарка удалена.");
  }catch(e){toast(errorText(e))}
 };
@@ -488,8 +588,15 @@ function switchTab(tab){
  show(tab+"Tab");
  if(stopMessages){stopMessages();stopMessages=null}
 }
-$("settingsOpen").onclick=()=>{hideMainSections();hide("mainTabs");show("settings")};
+$("settingsOpen").onclick=()=>{hideMainSections();hide("mainTabs");renderSavedAccounts();show("settings")};
 $("settingsBack").onclick=()=>{hide("settings");show("mainTabs");switchTab("friends")};
+$("profileEditorOpen").onclick=()=>{
+ hideMainSections();hide("mainTabs");
+ $("newNickname").value=myProfile?.nickname||"";
+ $("newUsername").value=myProfile?.username||"";
+ syncMyHeader();show("profileEditor");
+};
+$("profileEditorBack").onclick=()=>{hide("profileEditor");renderSavedAccounts();show("settings")};
 $("settingsProfile").onclick=()=>openProfile(me.uid,$("myName").textContent,"settings");
 $("openFriendProfile").onclick=()=>openProfile(friend,friendNickname,"chat");
 
@@ -531,9 +638,11 @@ async function openProfile(uid,nickname,backTo="friends"){
   if(isTargetOwner&&ownerVisible)badges.innerHTML+='<span class="badge badge-owner">OWNER</span>';
   if(!badges.innerHTML)badges.innerHTML='<span class="muted">Особых меток нет</span>';
   const actions=$("profileActions");
-  if(uid!==me.uid&&!isFriend(uid)){
+  if(uid===me.uid){
+   const b=document.createElement("button");b.className="primary";b.textContent="Редактор профиля";b.onclick=()=>$("profileEditorOpen").click();actions.appendChild(b);
+  }else if(!isFriend(uid)){
    const b=document.createElement("button");b.className="primary";b.textContent="Добавить в друзья";b.onclick=()=>sendRequest(uid);actions.appendChild(b);
-  }else if(uid!==me.uid){
+  }else{
    const b=document.createElement("button");b.className="primary";b.textContent="Написать";b.onclick=()=>openChat(uid,u.nickname||"Пользователь");actions.appendChild(b);
    const rm=document.createElement("button");rm.className="danger";rm.textContent="Удалить из друзей";rm.onclick=()=>removeFriend(uid);actions.appendChild(rm);
   }
