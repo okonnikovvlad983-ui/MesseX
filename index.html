@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#090507">
-<title>Dydap 4.4</title>
+<title>Dydap 4.5</title>
 <style>
 *{box-sizing:border-box}
 :root{
@@ -39,7 +39,8 @@ button.danger{background:#632d50;color:#ffe1ef;padding:9px 12px;border-radius:10
 .item{padding:10px 11px;background:var(--surface);border:1px solid var(--border);border-radius:13px;margin:7px 0;display:flex;align-items:center;justify-content:space-between;gap:9px}
 .user{display:flex;align-items:center;gap:10px;min-width:0}
 .user b{font-size:13px;overflow-wrap:anywhere}
-.avatar{width:39px;height:39px;border-radius:14px;background:linear-gradient(135deg,#b77cff,#7135c5);display:grid;place-items:center;font-weight:850;font-size:15px;flex-shrink:0;color:white}
+.avatar{width:39px;height:39px;border-radius:14px;background:linear-gradient(135deg,#b77cff,#7135c5);display:grid;place-items:center;font-weight:850;font-size:15px;flex-shrink:0;color:white;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
 #myAvatar{width:43px;height:43px}
 #messages{height:48vh;min-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px 2px;scroll-behavior:auto;overflow-anchor:none}
 .msg{background:#28183a;padding:8px 10px;border-radius:12px 12px 12px 4px;max-width:86%;align-self:flex-start;overflow-wrap:anywhere;white-space:pre-wrap;font-size:13px;line-height:1.4;border:1px solid #49315f}
@@ -52,10 +53,13 @@ button.danger{background:#632d50;color:#ffe1ef;padding:9px 12px;border-radius:10
 .reaction.active{background:#b77cff;color:#1b1029;border-color:#d6b7ff}
 .msgStatus{display:block;text-align:right;font-size:10px;color:#e4ccff;margin-top:5px}
 .stickerMessage{font-size:42px;line-height:1.3;padding:5px 3px}
+audio{width:100%;max-width:260px;height:34px;margin-top:4px;display:block}
 #chatTitle{display:flex;align-items:center;gap:10px}
 #chatError{color:#ff8585;font-size:12px}
 #messageInput{margin:0}
-#send{width:44px;height:44px;padding:0;flex-shrink:0;font-size:19px}
+#send,#voiceBtn{width:44px;height:44px;padding:0;flex-shrink:0;font-size:18px}
+#voiceBtn.recording{background:#d71f43;color:#fff;animation:pulseRec 1s infinite}
+@keyframes pulseRec{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 #chat .panel{margin-top:5px}
 #auth .panel{margin-top:35px}
 #auth h2{font-size:23px;margin:5px 0}
@@ -137,6 +141,7 @@ html.personal-red-theme ::selection{background:#b7193b;color:white}
 <input id="email" type="email" placeholder="Электронная почта">
 <input id="password" type="password" placeholder="Пароль">
 <input id="nickname" placeholder="Твой никнейм">
+<input id="username" placeholder="Username (a-z, 0-9, _, 3–24)">
 <button class="primary" id="register" style="width:100%;margin-top:8px">Создать аккаунт</button>
 <button class="secondary" id="login" style="width:100%;margin-top:8px">Войти в аккаунт</button>
 <p id="authError" class="muted"></p></div></section>
@@ -144,17 +149,25 @@ html.personal-red-theme ::selection{background:#b7193b;color:white}
 <section id="messenger" class="hidden">
 <div class="panel"><div class="row">
 <div class="avatar" id="myAvatar">D</div>
-<div style="flex:1;min-width:0"><b id="myName">Пользователь</b><div class="muted">Dydap 4.4</div></div>
+<div style="flex:1;min-width:0"><b id="myName">Пользователь</b><div class="muted" id="myUsername">@user</div></div>
 <button class="secondary settingsButton" id="settingsOpen">⚙️ Настройки</button>
 </div></div>
 
 <section id="settings" class="hidden">
 <div class="row"><button class="secondary" id="settingsBack">← Назад</button><h2 style="flex:1">Настройки</h2></div>
 <div class="panel">
-<div class="item"><div class="user"><div class="avatar">👤</div><div><b>Мой профиль</b><div class="muted">Имя и информация аккаунта</div></div></div><button class="small" id="settingsProfile">Открыть</button></div>
+<div class="item"><div class="user"><div class="avatar">👤</div><div><b>Мой профиль</b><div class="muted">Имя, @username и аватар</div></div></div><button class="small" id="settingsProfile">Открыть</button></div>
 <div style="margin-top:12px">
 <div class="muted">Изменить никнейм (1–40 символов)</div>
 <div class="row"><input id="newNickname" maxlength="40" placeholder="Новый никнейм"><button class="small" id="saveNickname">Сохранить</button></div>
+</div>
+<div style="margin-top:12px">
+<div class="muted">Изменить @username (3–24 символа: a-z, 0-9, _)</div>
+<div class="row"><input id="newUsername" maxlength="24" placeholder="new_username"><button class="small" id="saveUsername">Сохранить</button></div>
+</div>
+<div style="margin-top:12px">
+<div class="muted">Аватарка (сжимается автоматически)</div>
+<div class="row"><input id="avatarInput" type="file" accept="image/*"><button class="danger" id="removeAvatar">Удалить</button></div>
 </div>
 <div class="item" style="margin-top:12px"><div class="user"><div class="avatar">🚪</div><div><b>Выйти из аккаунта</b><div class="muted">Завершить текущий сеанс</div></div></div><button class="danger" id="settingsLogout">Выйти</button></div>
 </div>
@@ -165,7 +178,7 @@ html.personal-red-theme ::selection{background:#b7193b;color:white}
 <button class="active" data-tab="friends">Друзья</button><button data-tab="search">Поиск</button><button data-tab="requests">Заявки</button>
 </div>
 <section id="friendsTab"><h2>Мои друзья</h2><div id="friendsList" class="muted">Загрузка...</div></section>
-<section id="searchTab" class="hidden"><h2>Поиск людей</h2><input id="searchInput" placeholder="Введи никнейм"><div id="searchResults"></div></section>
+<section id="searchTab" class="hidden"><h2>Поиск людей</h2><input id="searchInput" placeholder="Введи никнейм или @username"><div id="searchResults"></div></section>
 <section id="requestsTab" class="hidden"><h2>Заявки в друзья</h2><div id="requestsList"></div></section>
 
 <section id="profile" class="hidden">
@@ -173,6 +186,7 @@ html.personal-red-theme ::selection{background:#b7193b;color:white}
 <div class="panel">
 <div class="avatar profile-avatar" id="profileAvatar">?</div>
 <div class="profile-name" id="profileName">Пользователь</div>
+<div class="muted" id="profileUsername"></div>
 <div class="muted" id="profileUid"></div>
 <div class="presenceText" id="profilePresence"></div>
 <div class="badges" id="profileBadges"></div>
@@ -188,9 +202,11 @@ html.personal-red-theme ::selection{background:#b7193b;color:white}
 <div id="stickerPanel" class="hidden"></div>
 <div class="chatComposer">
 <button class="secondary" id="stickerToggle">😊</button>
+<button class="secondary" id="voiceBtn" title="Записать голосовое">🎤</button>
 <input id="messageInput" placeholder="Сообщение..." maxlength="2000">
 <button class="primary" id="send">➤</button>
 </div>
+<div id="voiceTimer" class="muted hidden" style="margin-top:6px">Запись: 0с (макс. 25с)</div>
 </section>
 
 <section id="adminPanel" class="hidden">
@@ -206,7 +222,7 @@ html.personal-red-theme ::selection{background:#b7193b;color:white}
 <p class="muted">Скрытие метки не меняет права владельца.</p>
 </div>
 <h2>Поиск пользователей</h2>
-<input id="adminSearch" placeholder="Введи UID или никнейм">
+<input id="adminSearch" placeholder="Введи UID, никнейм или @username">
 <div id="adminSearchResults"></div>
 <h2>Администраторы</h2><div id="adminList"></div>
 </div>
@@ -238,7 +254,8 @@ function applyPersonalTheme(user){
 }
 
 const stickers=["😀","😂","🥹","😍","😎","😭","🤔","🥳","❤️","💜","🔥","👍","👑","✨","🐱","🐸","🌸","🍕","💯","🎉","⭐","🫶","🙌","😴"];
-let me=null,myProfile=null,friend=null,friendNickname="",chatId=null,profileReturn="friends",stopMessages=null,stopFriends=null,stopRequests=null,stopAdminList=null,stopConnection=null,stopFriendPresence=null,stopProfilePresence=null,pendingNickname="",replyTarget=null,toastTimer=null,typingTimer=null,isOwner=false,isAdmin=false;
+let me=null,myProfile=null,friend=null,friendNickname="",chatId=null,profileReturn="friends",stopMessages=null,stopFriends=null,stopRequests=null,stopAdminList=null,stopConnection=null,stopFriendPresence=null,stopProfilePresence=null,pendingProfile=null,replyTarget=null,toastTimer=null,typingTimer=null,isOwner=false,isAdmin=false;
+let recorder=null,recordChunks=[],recordTimer=null,recordSec=0;
 const presenceStops=new Map();
 const usersCache=new Map();
 const reactionSet=["❤️","😂","🔥","👍","😮","👏"];
@@ -247,9 +264,21 @@ function show(id){$(id).classList.remove("hidden")}
 function hide(id){$(id).classList.add("hidden")}
 function clean(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function initials(name){return (name||"D").slice(0,1).toUpperCase()}
+function normalizeUsername(v){return String(v||"").trim().replace(/^@/,"").toLowerCase()}
+function isValidUsername(u){return /^[a-z0-9_]{3,24}$/.test(u)}
 function errorText(e){console.error(e);return e?.code==="PERMISSION_DENIED"?"Firebase запретил действие. Проверь Rules.":e?.message||"Неизвестная ошибка"}
 function empty(t){return `<div class="empty">${clean(t)}</div>`}
 function toast(t){$("toast").textContent=t;show("toast");clearTimeout(toastTimer);toastTimer=setTimeout(()=>hide("toast"),2400)}
+
+function renderAvatar(el,u,fallbackName="D"){
+ if(!el)return;
+ const name=u?.nickname||fallbackName;
+ if(u?.avatar&&typeof u.avatar==="string"&&u.avatar.startsWith("data:image/")){
+  el.innerHTML=`<img src="${u.avatar}" alt="${clean(name)}">`;
+ }else{
+  el.textContent=initials(name);
+ }
+}
 
 async function getUserCached(uid,force=false){
  if(!force&&usersCache.has(uid))return usersCache.get(uid);
@@ -271,6 +300,7 @@ function stopAll(){
  stopMessages=stopFriends=stopRequests=stopAdminList=null;
  stopPresenceListeners();
  clearTimeout(typingTimer);
+ stopRecording(false);
 }
 function hideMainSections(){["friendsTab","searchTab","requestsTab","profile","chat","adminPanel","settings"].forEach(hide)}
 
@@ -310,11 +340,25 @@ function listenPresence(uid,targetId){
  },()=>{target.textContent="Статус недоступен"});
 }
 
+async function claimUsername(uname,uid,oldUname=""){
+ const uRef=ref(db,"usernames/"+uname);
+ const snap=await get(uRef);
+ if(snap.exists()&&snap.val()!==uid)throw new Error("Этот @username уже занят.");
+ await set(uRef,uid);
+ if(oldUname&&oldUname!==uname){
+  const oldSnap=await get(ref(db,"usernames/"+oldUname));
+  if(oldSnap.val()===uid)await set(ref(db,"usernames/"+oldUname),null);
+ }
+}
+
 $("register").onclick=async()=>{
- const email=$("email").value.trim(),password=$("password").value,nickname=$("nickname").value.trim();
- if(!email||!password||!nickname){$("authError").textContent="Заполни все поля.";return}
- try{pendingNickname=nickname;await createUserWithEmailAndPassword(auth,email,password)}
- catch(e){$("authError").textContent=errorText(e);pendingNickname=""}
+ const email=$("email").value.trim(),password=$("password").value,nickname=$("nickname").value.trim(),uname=normalizeUsername($("username").value);
+ if(!email||!password||!nickname){$("authError").textContent="Заполни почту, пароль и никнейм.";return}
+ if(uname&&!isValidUsername(uname)){$("authError").textContent="Username: 3–24 символа (a-z, 0-9, _).";return}
+ try{
+  pendingProfile={nickname:nickname.slice(0,40),username:uname};
+  await createUserWithEmailAndPassword(auth,email,password);
+ }catch(e){$("authError").textContent=errorText(e);pendingProfile=null}
 };
 $("login").onclick=async()=>{
  try{$("authError").textContent="Выполняется вход...";await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}
@@ -336,19 +380,30 @@ onAuthStateChanged(auth,async user=>{
  try{
   const profileRef=ref(db,"users/"+me.uid);let snap=await get(profileRef);
   if(!snap.exists()){
-   const data={uid:me.uid,nickname:(pendingNickname||user.email?.split("@")[0]||"Пользователь").slice(0,40),createdAt:Date.now()};
+   const nick=(pendingProfile?.nickname||user.email?.split("@")[0]||"Пользователь").slice(0,40);
+   const uname=pendingProfile?.username||"";
+   const data={uid:me.uid,nickname:nick,username:uname,createdAt:Date.now()};
    await set(profileRef,data);
+   if(uname){
+    try{await claimUsername(uname,me.uid)}catch(e){data.username="";await set(profileRef,data)}
+   }
    snap=await get(profileRef);
   }
+  pendingProfile=null;
   myProfile=snap.val();
   usersCache.set(me.uid,myProfile);
-  $("myName").textContent=myProfile.nickname;
-  $("myAvatar").textContent=initials(myProfile.nickname);
+  syncMyHeader();
   $("status").textContent="● В сети";
   show("messenger");hide("auth");
   setupPresence();loadFriends();loadRequests();await initAdminPanel();
  }catch(e){$("authError").textContent=errorText(e)}
 });
+
+function syncMyHeader(){
+ $("myName").textContent=myProfile.nickname;
+ $("myUsername").textContent=myProfile.username?"@"+myProfile.username:"username не задан";
+ renderAvatar($("myAvatar"),myProfile,myProfile.nickname);
+}
 
 $("saveNickname").onclick=async()=>{
  if(!me||!myProfile)return;
@@ -358,8 +413,71 @@ $("saveNickname").onclick=async()=>{
   const updated={...myProfile,nickname:nick};
   await set(ref(db,"users/"+me.uid),updated);
   myProfile=updated;usersCache.set(me.uid,updated);
-  $("myName").textContent=nick;$("myAvatar").textContent=initials(nick);$("newNickname").value="";
+  syncMyHeader();$("newNickname").value="";
   toast("Никнейм обновлён!");
+ }catch(e){toast(errorText(e))}
+};
+
+$("saveUsername").onclick=async()=>{
+ if(!me||!myProfile)return;
+ const uname=normalizeUsername($("newUsername").value);
+ if(!isValidUsername(uname)){toast("Username: 3–24 символа (a-z, 0-9, _).");return}
+ try{
+  await claimUsername(uname,me.uid,myProfile.username||"");
+  const updated={...myProfile,username:uname};
+  await set(ref(db,"users/"+me.uid),updated);
+  myProfile=updated;usersCache.set(me.uid,updated);
+  syncMyHeader();$("newUsername").value="";
+  toast("Username @" + uname + " сохранён!");
+ }catch(e){toast(errorText(e))}
+};
+
+function compressAvatar(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>{
+   const img=new Image();
+   img.onload=()=>{
+    const size=160,canvas=document.createElement("canvas");
+    canvas.width=size;canvas.height=size;
+    const ctx=canvas.getContext("2d");
+    const minSide=Math.min(img.width,img.height);
+    const sx=(img.width-minSide)/2,sy=(img.height-minSide)/2;
+    ctx.drawImage(img,sx,sy,minSide,minSide,0,0,size,size);
+    const dataUrl=canvas.toDataURL("image/jpeg",0.72);
+    if(dataUrl.length>175000)reject(new Error("Фото слишком тяжёлое даже после сжатия."));
+    else resolve(dataUrl);
+   };
+   img.onerror=()=>reject(new Error("Не удалось прочитать изображение."));
+   img.src=reader.result;
+  };
+  reader.onerror=()=>reject(new Error("Ошибка чтения файла."));
+  reader.readAsDataURL(file);
+ });
+}
+
+$("avatarInput").onchange=async e=>{
+ const file=e.target.files?.[0];
+ if(!file||!me||!myProfile)return;
+ try{
+  const avatar=await compressAvatar(file);
+  const updated={...myProfile,avatar};
+  await set(ref(db,"users/"+me.uid),updated);
+  myProfile=updated;usersCache.set(me.uid,updated);
+  syncMyHeader();
+  toast("Аватарка обновлена!");
+ }catch(err){toast(errorText(err))}
+ finally{e.target.value=""}
+};
+
+$("removeAvatar").onclick=async()=>{
+ if(!me||!myProfile)return;
+ try{
+  const updated={...myProfile};delete updated.avatar;
+  await set(ref(db,"users/"+me.uid),updated);
+  myProfile=updated;usersCache.set(me.uid,updated);
+  syncMyHeader();
+  toast("Аватарка удалена.");
  }catch(e){toast(errorText(e))}
 };
 
@@ -389,6 +507,7 @@ async function openProfile(uid,nickname,backTo="friends"){
  hideMainSections();hide("mainTabs");show("profile");
  $("profileName").textContent=nickname||"Пользователь";
  $("profileAvatar").textContent=initials(nickname);
+ $("profileUsername").textContent="";
  $("profileUid").textContent="UID: "+uid;
  $("profileBadges").innerHTML="";
  $("profileInfo").textContent="Загрузка профиля...";
@@ -402,7 +521,8 @@ async function openProfile(uid,nickname,backTo="friends"){
   ]);
   if(!u)throw new Error("Пользователь не найден.");
   $("profileName").textContent=u.nickname||nickname||"Пользователь";
-  $("profileAvatar").textContent=initials(u.nickname||nickname);
+  $("profileUsername").textContent=u.username?"@"+u.username:"";
+  renderAvatar($("profileAvatar"),u,u.nickname||nickname);
   $("profileInfo").textContent="В Dydap с "+new Date(u.createdAt||Date.now()).toLocaleDateString("ru-RU");
   const isTargetOwner=uid===OWNER_UID,isTargetAdmin=adminSnap.val()===true,isScam=scamSnap.val()===true,ownerVisible=ownerBadgeSnap.val()!==false;
   const badges=$("profileBadges");
@@ -470,7 +590,9 @@ function loadFriends(){
    try{
     const u=await getUserCached(uid);if(!u)continue;
     const el=document.createElement("div");el.className="item";
-    el.innerHTML=`<div class="user"><div class="avatar">${clean(initials(u.nickname))}</div><div><b>${clean(u.nickname)}</b><div class="presenceText friendStatus">Проверка статуса...</div></div></div><div class="row"><button class="small profileBtn">Профиль</button><button class="small chatBtn">Чат</button></div>`;
+    const unameLine=u.username?` <span class="muted">@${clean(u.username)}</span>`:"";
+    el.innerHTML=`<div class="user"><div class="avatar friendAv"></div><div><b>${clean(u.nickname)}</b>${unameLine}<div class="presenceText friendStatus">Проверка статуса...</div></div></div><div class="row"><button class="small profileBtn">Профиль</button><button class="small chatBtn">Чат</button></div>`;
+    renderAvatar(el.querySelector(".friendAv"),u,u.nickname);
     el.querySelector(".profileBtn").onclick=()=>openProfile(uid,u.nickname,"friends");
     el.querySelector(".chatBtn").onclick=()=>openChat(uid,u.nickname);
     list.appendChild(el);
@@ -495,7 +617,8 @@ function loadRequests(){
    try{
     const u=await getUserCached(r.from);if(!u)continue;
     const el=document.createElement("div");el.className="item";
-    el.innerHTML=`<div class="user"><div class="avatar">${clean(initials(u.nickname))}</div><b>${clean(u.nickname)}</b></div><div class="row"><button class="small profileBtn">Профиль</button><button class="small acceptBtn">Принять</button><button class="danger declineBtn">✕</button></div>`;
+    el.innerHTML=`<div class="user"><div class="avatar reqAv"></div><div><b>${clean(u.nickname)}</b>${u.username?`<div class="muted">@${clean(u.username)}</div>`:""}</div></div><div class="row"><button class="small profileBtn">Профиль</button><button class="small acceptBtn">Принять</button><button class="danger declineBtn">✕</button></div>`;
+    renderAvatar(el.querySelector(".reqAv"),u,u.nickname);
     el.querySelector(".profileBtn").onclick=()=>openProfile(r.from,u.nickname,"requests");
     el.querySelector(".acceptBtn").onclick=()=>acceptRequest(requestId,r.from);
     el.querySelector(".declineBtn").onclick=()=>declineRequest(requestId);
@@ -527,15 +650,17 @@ async function declineRequest(requestId){
 }
 
 $("searchInput").oninput=async()=>{
- const query=$("searchInput").value.trim().toLowerCase(),results=$("searchResults");
+ const query=normalizeUsername($("searchInput").value),results=$("searchResults");
  results.innerHTML="";if(query.length<2)return;
  try{
   const snap=await get(ref(db,"users"));if(!snap.exists())return;
   snap.forEach(child=>{
    const u=child.val();usersCache.set(child.key,u);
-   if(u.uid!==me.uid&&(u.nickname||"").toLowerCase().includes(query)){
+   const nick=(u.nickname||"").toLowerCase(),uname=(u.username||"").toLowerCase();
+   if(u.uid!==me.uid&&(nick.includes(query)||uname.includes(query))){
     const el=document.createElement("div");el.className="item";
-    el.innerHTML=`<div class="user"><div class="avatar">${clean(initials(u.nickname))}</div><b>${clean(u.nickname)}</b></div><div class="row"><button class="small profileBtn">Профиль</button><button class="small addBtn">Добавить</button></div>`;
+    el.innerHTML=`<div class="user"><div class="avatar srAv"></div><div><b>${clean(u.nickname)}</b>${u.username?`<div class="muted">@${clean(u.username)}</div>`:""}</div></div><div class="row"><button class="small profileBtn">Профиль</button><button class="small addBtn">Добавить</button></div>`;
+    renderAvatar(el.querySelector(".srAv"),u,u.nickname);
     el.querySelector(".profileBtn").onclick=()=>openProfile(u.uid,u.nickname,"search");
     el.querySelector(".addBtn").onclick=()=>sendRequest(u.uid);
     results.appendChild(el);
@@ -546,13 +671,14 @@ $("searchInput").oninput=async()=>{
 
 async function openChat(uid,nickname){
  friend=uid;friendNickname=nickname;chatId=[me.uid,uid].sort().join("_");
- $("friendName").textContent=nickname;
- $("friendAvatar").textContent=initials(nickname);
+ const u=await getUserCached(uid);
+ $("friendName").textContent=u?.nickname||nickname;
+ renderAvatar($("friendAvatar"),u,nickname);
  $("chatError").textContent="";
  $("messages").innerHTML="";
  $("messages").dataset.initialized="false";
  $("messages").dataset.renderId="0";
- clearReply();hide("stickerPanel");
+ clearReply();hide("stickerPanel");stopRecording(false);
 
  if(stopMessages){stopMessages();stopMessages=null}
  if(stopFriendPresence){stopFriendPresence();stopFriendPresence=null}
@@ -598,7 +724,14 @@ function renderMessages(snap){
   const el=document.createElement("div");
   el.className="msg"+(m.from===me.uid?" mine":"");
   const quote=m.replyTo?`<div class="replyQuote">↪ ${clean(m.replyTo.nickname)}: ${clean(m.replyTo.text)}</div>`:"";
-  const body=m.type==="sticker"?`<div class="stickerMessage">${clean(m.text)}</div>`:`<div>${clean(m.text)}</div>`;
+  let body="";
+  if(m.type==="voice"&&m.audio){
+   body=`<audio controls preload="none" src="${m.audio}"></audio>`;
+  }else if(m.type==="sticker"){
+   body=`<div class="stickerMessage">${clean(m.text)}</div>`;
+  }else{
+   body=`<div>${clean(m.text)}</div>`;
+  }
   let receipt="";
   if(m.from===me.uid){
    const read=m.readBy?.[friend]===true;
@@ -630,7 +763,7 @@ function renderMessages(snap){
 }
 
 function setReply(id,m){
- replyTarget={id,text:m.text,nickname:m.nickname||"Пользователь"};
+ replyTarget={id,text:m.type==="voice"?"🎤 Голосовое сообщение":m.text,nickname:m.nickname||"Пользователь"};
  $("replyPreview").textContent="Ответ на "+replyTarget.nickname+": "+replyTarget.text;
  show("replyBar");$("messageInput").focus();
 }
@@ -672,13 +805,65 @@ async function sendSticker(emoji){
  }catch(e){$("chatError").textContent=errorText(e)}
 }
 
+function stopRecording(sendAudio){
+ clearInterval(recordTimer);recordTimer=null;
+ hide("voiceTimer");$("voiceBtn").classList.remove("recording");
+ if(recorder&&recorder.state!=="inactive"){
+  recorder._sendAudio=sendAudio;
+  recorder.stop();
+ }
+}
+
+$("voiceBtn").onclick=async()=>{
+ if(recorder&&recorder.state==="recording"){stopRecording(true);return}
+ if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){
+  toast("Браузер не поддерживает запись голоса.");return;
+ }
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  recordChunks=[];recordSec=0;
+  const mime=MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?"audio/webm;codecs=opus":"";
+  recorder=new MediaRecorder(stream,mime?{mimeType:mime}:{});
+  recorder._sendAudio=true;
+  recorder.ondataavailable=e=>{if(e.data.size>0)recordChunks.push(e.data)};
+  recorder.onstop=async()=>{
+   stream.getTracks().forEach(t=>t.stop());
+   const shouldSend=recorder._sendAudio;
+   const blob=new Blob(recordChunks,{type:recorder.mimeType||"audio/webm"});
+   recorder=null;
+   if(!shouldSend||!blob.size)return;
+   const reader=new FileReader();
+   reader.onload=async()=>{
+    const dataUrl=String(reader.result||"");
+    if(dataUrl.length>640000){toast("Голосовое слишком длинное для базы.");return}
+    try{
+     const data={from:me.uid,nickname:$("myName").textContent,text:"🎤 Голосовое сообщение",type:"voice",audio:dataUrl,createdAt:Date.now(),readBy:{[me.uid]:true}};
+     if(replyTarget)data.replyTo={...replyTarget};
+     await push(ref(db,"chatMessages/"+chatId),data);
+     clearReply();
+    }catch(e){$("chatError").textContent=errorText(e)}
+   };
+   reader.readAsDataURL(blob);
+  };
+  recorder.start();
+  $("voiceBtn").classList.add("recording");
+  $("voiceTimer").textContent="Запись: 0с (макс. 25с)";
+  show("voiceTimer");
+  recordTimer=setInterval(()=>{
+   recordSec++;
+   $("voiceTimer").textContent=`Запись: ${recordSec}с (макс. 25с)`;
+   if(recordSec>=25)stopRecording(true);
+  },1000);
+ }catch(e){toast("Нет доступа к микрофону.")}
+};
+
 async function clearTyping(){
  if(!me)return;
  try{await update(ref(db,"status/"+me.uid),{typingTo:null})}catch(e){}
 }
 
 $("back").onclick=()=>{
- clearTyping();
+ clearTyping();stopRecording(false);
  if(stopMessages){stopMessages();stopMessages=null}
  if(stopFriendPresence){stopFriendPresence();stopFriendPresence=null}
  hide("chat");show("mainTabs");show("friendsTab");clearReply();
@@ -774,7 +959,7 @@ async function removeAdmin(uid){
 let adminSearchTimer=null,adminSearchToken=0;
 $("adminSearch").addEventListener("input",()=>{
  clearTimeout(adminSearchTimer);
- const query=$("adminSearch").value.trim().toLowerCase();
+ const query=normalizeUsername($("adminSearch").value);
  adminSearchTimer=setTimeout(()=>searchAdminUsers(query),250);
 });
 async function searchAdminUsers(query){
@@ -787,15 +972,17 @@ async function searchAdminUsers(query){
   if(!snap.exists()){box.innerHTML=empty("Пользователи не найдены.");return}
   const matches=[];
   snap.forEach(child=>{
-   const u=child.val()||{},uid=child.key,nick=String(u.nickname||"");
+   const u=child.val()||{},uid=child.key,nick=String(u.nickname||""),uname=String(u.username||"");
    usersCache.set(uid,u);
-   if(uid.toLowerCase().includes(query)||nick.toLowerCase().includes(query))matches.push({uid,nickname:nick||"Без никнейма"});
+   if(uid.toLowerCase().includes(query)||nick.toLowerCase().includes(query)||uname.toLowerCase().includes(query)){
+    matches.push({uid,nickname:nick||"Без никнейма",username:uname});
+   }
   });
   box.innerHTML="";
   if(!matches.length){box.innerHTML=empty("Ничего не найдено.");return}
   matches.slice(0,25).forEach(u=>{
    const el=document.createElement("div");el.className="item";
-   el.innerHTML=`<div class="adminMeta"><b>${clean(u.nickname)}</b><div class="muted">${clean(u.uid)}</div></div><button class="small">Профиль</button>`;
+   el.innerHTML=`<div class="adminMeta"><b>${clean(u.nickname)}</b>${u.username?` <span class="muted">@${clean(u.username)}</span>`:""}<div class="muted">${clean(u.uid)}</div></div><button class="small">Профиль</button>`;
    el.querySelector("button").onclick=()=>openProfile(u.uid,u.nickname,"adminPanel");
    box.appendChild(el);
   });
