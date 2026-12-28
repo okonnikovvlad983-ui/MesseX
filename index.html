@@ -20,7 +20,7 @@ header{position:sticky;top:0;z-index:5;padding:15px 18px;background:rgba(27,16,4
 .logo{font-size:25px;font-weight:900;letter-spacing:-1px;color:#c49aff}
 .logo span{color:white}
 main{padding:13px}
-.panel{background:var(--surface);border:1px solid var(--border);padding:14px;border-radius:17px;margin:10px 0}
+.panel{background:var(--surface);border:1px solid var(--border);padding:14px;border-radius:17px;margin:10px 0;position:relative;overflow:hidden}
 h2{font-size:19px;margin:17px 3px 12px}
 p{line-height:1.45}
 .muted{color:var(--muted);font-size:12px}
@@ -37,7 +37,7 @@ button.danger{background:#632d50;color:#ffe1ef;padding:9px 12px;border-radius:10
 .tabs{display:flex;gap:7px;margin:15px 0;padding:5px;background:var(--surface);border:1px solid var(--border);border-radius:13px}
 .tabs button{flex:1;background:transparent;color:var(--muted);padding:10px 5px;border-radius:9px;font-size:12px;font-weight:700}
 .tabs button.active{background:var(--blue2);color:white}
-.item{padding:10px 11px;background:var(--surface);border:1px solid var(--border);border-radius:13px;margin:7px 0;display:flex;align-items:center;justify-content:space-between;gap:9px}
+.item{padding:10px 11px;background:var(--surface);border:1px solid var(--border);border-radius:13px;margin:7px 0;display:flex;align-items:center;justify-content:space-between;gap:9px;position:relative;overflow:hidden}
 .user{display:flex;align-items:center;gap:10px;min-width:0}
 .user b{font-size:13px;overflow-wrap:anywhere}
 .avatar{width:39px;height:39px;border-radius:14px;background:linear-gradient(135deg,#b77cff,#7135c5);display:grid;place-items:center;font-weight:850;font-size:15px;flex-shrink:0;color:white;overflow:hidden}
@@ -132,6 +132,58 @@ html.personal-red-theme .onlineDot{box-shadow:0 0 8px #39d98a}
 html.personal-red-theme h2{color:#fff0f3}
 html.personal-red-theme .profile-avatar{border:2px solid #e52b50}
 html.personal-red-theme ::selection{background:#b7193b;color:white}
+
+/* АНИМИРОВАННАЯ ТЕМА «МЕТАЛЛ» — ТОЛЬКО ДЛЯ АДМИНОВ И OWNER */
+html.theme-metal{
+ --bg:#0d1015;--surface:#181d24;--card:#212832;--card2:#2e3744;
+ --blue:#cbd5e1;--blue2:#64748b;--text:#f1f5f9;--muted:#94a3b8;--border:#526071;
+ color-scheme:dark;
+}
+html.theme-metal body{
+ background:
+  linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.45)),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 2px,transparent 2px 6px),
+  #0d1015;
+ background-size:100% 100%,140px 100%,100% 100%;
+ animation:dyMetalGrain 9s linear infinite;
+}
+html.theme-metal body::before{
+ content:"";position:fixed;inset:-40%;pointer-events:none;z-index:0;
+ background:linear-gradient(115deg,transparent 38%,rgba(226,232,240,.14) 50%,transparent 62%);
+ animation:dyMetalSweep 6.5s ease-in-out infinite;
+}
+html.theme-metal .panel::after,html.theme-metal .item::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(105deg,transparent 25%,rgba(255,255,255,.11) 50%,transparent 75%);
+ transform:translateX(-140%);
+ animation:dyMetalSheen 5.5s ease-in-out infinite;
+}
+html.theme-metal .panel,html.theme-metal .item,html.theme-metal .tabs,html.theme-metal .empty{
+ background:linear-gradient(155deg,#262f3b,#141920);
+ border-color:#64748b;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 22px rgba(0,0,0,.42);
+ animation:dyMetalPulse 4.5s ease-in-out infinite alternate;
+}
+html.theme-metal button.primary{
+ background:linear-gradient(180deg,#e2e8f0,#64748b);
+ color:#0c1015;font-weight:850;
+}
+html.theme-metal .tabs button.active{
+ background:linear-gradient(180deg,#e2e8f0,#64748b);
+ color:#0c1015;
+}
+html.theme-metal .avatar{
+ background:linear-gradient(135deg,#cbd5e1,#475569);
+ color:#0c1015;
+}
+html.theme-metal .msg.mine{
+ background:linear-gradient(135deg,#475569,#27303d);
+ border-color:#94a3b8;
+}
+@keyframes dyMetalGrain{0%{background-position:0 0,0 0,0 0}100%{background-position:0 0,140px 0,0 0}}
+@keyframes dyMetalSweep{0%{transform:translateX(-35%) translateY(-8%)}50%{transform:translateX(35%) translateY(8%)}100%{transform:translateX(-35%) translateY(-8%)}}
+@keyframes dyMetalSheen{0%,68%{transform:translateX(-140%)}100%{transform:translateX(140%)}}
+@keyframes dyMetalPulse{from{border-color:#526071}to{border-color:#94a3b8}}
 </style>
 </head>
 <body>
@@ -161,7 +213,11 @@ html.personal-red-theme ::selection{background:#b7193b;color:white}
 <div class="panel">
 <div class="item"><div class="user"><div class="avatar">👤</div><div><b>Мой профиль</b><div class="muted">Просмотр страницы профиля</div></div></div><button class="small" id="settingsProfile">Открыть</button></div>
 <div class="item"><div class="user"><div class="avatar">✏️</div><div><b>Редактор профиля</b><div class="muted">Никнейм, @username и аватарка</div></div></div><button class="primary" id="profileEditorOpen">Редактор профиля</button></div>
-<div class="item"><div class="user"><div class="avatar">🚪</div><div><b>Выйти из аккаунта</b><div class="muted">Завершить текущий сеанс</div></div></div><button class="danger" id="settingsLogout">Выйти</button></div>
+<div style="margin-top:12px">
+<div class="muted" style="margin-bottom:6px">Тема оформления</div>
+<div class="row" id="themeSwitcher" style="flex-wrap:wrap"></div>
+</div>
+<div class="item" style="margin-top:12px"><div class="user"><div class="avatar">🚪</div><div><b>Выйти из аккаунта</b><div class="muted">Завершить текущий сеанс</div></div></div><button class="danger" id="settingsLogout">Выйти</button></div>
 </div>
 <h2>Аккаунты</h2>
 <div class="panel">
@@ -269,19 +325,13 @@ const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),$=
 const OWNER_UID="ii7QAccG7VdStwHzzNMkiAo1qVn2";
 const ACCOUNTS_KEY="dydap_saved_accounts_v1";
 
-function applyPersonalTheme(user){
- document.documentElement.classList.toggle("personal-red-theme",user?.uid===OWNER_UID);
-}
-
 const stickers=["😀","😂","🥹","😍","😎","😭","🤔","🥳","❤️","💜","🔥","👍","👑","✨","🐱","🐸","🌸","🍕","💯","🎉","⭐","🫶","🙌","😴"];
-let me=null,myProfile=null,friend=null,friendNickname="",chatId=null,profileReturn="friends",stopMessages=null,stopFriends=null,stopRequests=null,stopAdminList=null,stopConnection=null,stopFriendPresence=null,stopProfilePresence=null,pendingProfile=null,replyTarget=null,toastTimer=null,typingTimer=null,isOwner=false,isAdmin=false,switchingAccount=false;
+let me=null,myProfile=null,friend=null,friendNickname="",chatId=null,profileReturn="friends",stopMessages=null,stopFriends=null,stopRequests=null,stopAdminList=null,stopConnection=null,stopFriendPresence=null,stopProfilePresence=null,pendingProfile=null,replyTarget=null,toastTimer=null,typingTimer=null,isOwner=false,isAdmin=false;
 let recorder=null,recordChunks=[],recordTimer=null,recordSec=0;
-const presenceStops=new Map();
-const usersCache=new Map();
-const reactionSet=["❤️","😂","🔥","👍","😮","👏"];
+const presenceStops=new Map(),usersCache=new Map(),reactionSet=["❤️","😂","🔥","👍","😮","👏"];
 
-function show(id){$(id).classList.remove("hidden")}
-function hide(id){$(id).classList.add("hidden")}
+function show(id){$(id)?.classList.remove("hidden")}
+function hide(id){$(id)?.classList.add("hidden")}
 function clean(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function initials(name){return (name||"D").slice(0,1).toUpperCase()}
 function normalizeUsername(v){return String(v||"").trim().replace(/^@/,"").toLowerCase()}
@@ -290,36 +340,58 @@ function errorText(e){console.error(e);return e?.code==="PERMISSION_DENIED"?"Fir
 function empty(t){return `<div class="empty">${clean(t)}</div>`}
 function toast(t){$("toast").textContent=t;show("toast");clearTimeout(toastTimer);toastTimer=setTimeout(()=>hide("toast"),2400)}
 
-function loadSavedAccounts(){
- try{return JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||"[]")}catch(e){return[]}
+/* JS-ДВИЖОК ТЕМ: «⚙️ Металл» — только для админов и OWNER */
+const DY_THEMES={
+ default:{label:"Dydap",cls:"",adminOnly:false},
+ metal:{label:"⚙️ Металл",cls:"theme-metal",adminOnly:true},
+ blood:{label:"🩸 Кровь",cls:"personal-red-theme",ownerOnly:true}
+};
+function dyThemeKey(){return "dydap_theme_"+(me?.uid||"guest")}
+function dyCanUseMetal(){return Boolean(me&&(isOwner||isAdmin))}
+function dyLoadTheme(){try{return localStorage.getItem(dyThemeKey())||""}catch{return ""}}
+function dySaveTheme(name){try{localStorage.setItem(dyThemeKey(),name)}catch{}}
+function dyRenderThemeSwitcher(active){
+ const box=$("themeSwitcher");if(!box)return;box.innerHTML="";
+ Object.entries(DY_THEMES).forEach(([id,cfg])=>{
+  if(cfg.ownerOnly&&!isOwner)return;
+  if(cfg.adminOnly&&!dyCanUseMetal())return;
+  const b=document.createElement("button");b.type="button";
+  b.className=id===active?"primary":"secondary";
+  b.style.fontSize="12px";b.style.padding="9px 11px";b.textContent=cfg.label;
+  b.addEventListener("click",()=>dyApplyTheme(id,true));
+  box.appendChild(b);
+ });
 }
-function saveAccountsList(list){
- try{localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(list))}catch(e){}
+function dyApplyTheme(name,notify=false){
+ let chosen=DY_THEMES[name]?name:(isOwner?"blood":"default");
+ if(DY_THEMES[chosen].ownerOnly&&!isOwner)chosen="default";
+ if(DY_THEMES[chosen].adminOnly&&!dyCanUseMetal())chosen="default";
+ const root=document.documentElement;
+ Object.values(DY_THEMES).forEach(t=>{if(t.cls)root.classList.remove(t.cls)});
+ if(DY_THEMES[chosen].cls)root.classList.add(DY_THEMES[chosen].cls);
+ dySaveTheme(chosen);dyRenderThemeSwitcher(chosen);
+ if(notify)toast("Тема: "+DY_THEMES[chosen].label);
 }
+
+function loadSavedAccounts(){try{return JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||"[]")}catch{return[]}}
+function saveAccountsList(list){try{localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(list))}catch{}}
 function upsertSavedAccount(entry){
- const list=loadSavedAccounts().filter(a=>a.uid!==entry.uid&&a.email!==entry.email);
  const prev=loadSavedAccounts().find(a=>a.uid===entry.uid);
- list.unshift({...prev,...entry,password:entry.password!==undefined?entry.password:prev?.password||""});
- saveAccountsList(list.slice(0,8));
- renderSavedAccounts();
+ const list=loadSavedAccounts().filter(a=>a.uid!==entry.uid&&a.email!==entry.email);
+ list.unshift({...prev,...entry,password:entry.password!==undefined?entry.password:(prev?.password||"")});
+ saveAccountsList(list.slice(0,8));renderSavedAccounts();
 }
-function removeSavedAccount(uid){
- saveAccountsList(loadSavedAccounts().filter(a=>a.uid!==uid));
- renderSavedAccounts();
-}
+function removeSavedAccount(uid){saveAccountsList(loadSavedAccounts().filter(a=>a.uid!==uid));renderSavedAccounts()}
 function renderSavedAccounts(){
- const box=$("savedAccountsList");
- if(!box)return;
+ const box=$("savedAccountsList");if(!box)return;
  const list=loadSavedAccounts();
  if(!list.length){box.innerHTML=empty("Сохранённых аккаунтов пока нет.");return}
  box.innerHTML="";
  list.forEach(acc=>{
-  const isCurrent=me?.uid===acc.uid;
-  const el=document.createElement("div");el.className="item";
+  const isCurrent=me?.uid===acc.uid,el=document.createElement("div");el.className="item";
   el.innerHTML=`<div class="user"><div class="avatar accAv"></div><div><b>${clean(acc.nickname||acc.email)}</b><div class="muted">${acc.username?"@"+clean(acc.username)+" · ":""}${clean(acc.email)}${isCurrent?" · активен":""}</div></div></div><div class="row">${isCurrent?'<span class="muted">Текущий</span>':'<button class="small switchBtn">Войти</button>'}<button class="danger delAccBtn">✕</button></div>`;
   renderAvatar(el.querySelector(".accAv"),acc,acc.nickname||acc.email);
-  const sw=el.querySelector(".switchBtn");
-  if(sw)sw.onclick=()=>switchToAccount(acc);
+  const sw=el.querySelector(".switchBtn");if(sw)sw.onclick=()=>switchToAccount(acc);
   el.querySelector(".delAccBtn").onclick=()=>removeSavedAccount(acc.uid);
   box.appendChild(el);
  });
@@ -327,309 +399,137 @@ function renderSavedAccounts(){
 async function switchToAccount(acc){
  if(!acc?.email)return;
  if(acc.password){
-  switchingAccount=true;
-  try{
-   await setOffline();
-   await signOut(auth);
-   await signInWithEmailAndPassword(auth,acc.email,acc.password);
-   toast("Переключено на " + (acc.nickname||acc.email));
-  }catch(e){
-   switchingAccount=false;
-   $("email").value=acc.email;$("password").value="";
-   hide("messenger");show("auth");
-   toast("Не удалось войти автоматически, введи пароль.");
-  }
- }else{
-  $("email").value=acc.email;$("password").value="";
-  await setOffline();await signOut(auth);
-  toast("Email подставлен — введи пароль.");
- }
+  try{await setOffline();await signOut(auth);await signInWithEmailAndPassword(auth,acc.email,acc.password);toast("Переключено на "+(acc.nickname||acc.email))}
+  catch{$("email").value=acc.email;$("password").value="";hide("messenger");show("auth");toast("Введи пароль для входа.")}
+ }else{$("email").value=acc.email;$("password").value="";await setOffline();await signOut(auth);toast("Email подставлен — введи пароль.")}
 }
-
-function renderAvatar(el,u,fallbackName="D"){
+function renderAvatar(el,u,fallback="D"){
  if(!el)return;
- const name=u?.nickname||fallbackName;
- if(u?.avatar&&typeof u.avatar==="string"&&u.avatar.startsWith("data:image/")){
-  el.innerHTML=`<img src="${u.avatar}" alt="${clean(name)}">`;
- }else{
-  el.textContent=initials(name);
- }
+ const name=u?.nickname||fallback;
+ if(u?.avatar&&typeof u.avatar==="string"&&u.avatar.startsWith("data:image/"))el.innerHTML=`<img src="${u.avatar}" alt="${clean(name)}">`;
+ else el.textContent=initials(name);
 }
-
 async function getUserCached(uid,force=false){
  if(!force&&usersCache.has(uid))return usersCache.get(uid);
- const snap=await get(ref(db,"users/"+uid));
- if(!snap.exists())return null;
- const u=snap.val();
- usersCache.set(uid,u);
- return u;
+ const snap=await get(ref(db,"users/"+uid));if(!snap.exists())return null;
+ const u=snap.val();usersCache.set(uid,u);return u;
 }
-
 function stopPresenceListeners(){
- if(stopConnection){stopConnection();stopConnection=null}
- if(stopFriendPresence){stopFriendPresence();stopFriendPresence=null}
- if(stopProfilePresence){stopProfilePresence();stopProfilePresence=null}
+ [stopConnection,stopFriendPresence,stopProfilePresence].forEach(fn=>{if(fn)fn()});
+ stopConnection=stopFriendPresence=stopProfilePresence=null;
  presenceStops.forEach(fn=>fn());presenceStops.clear();
 }
 function stopAll(){
  [stopMessages,stopFriends,stopRequests,stopAdminList].forEach(fn=>{if(fn)fn()});
  stopMessages=stopFriends=stopRequests=stopAdminList=null;
- stopPresenceListeners();
- clearTimeout(typingTimer);
- stopRecording(false);
+ stopPresenceListeners();clearTimeout(typingTimer);stopRecording(false);
 }
 function hideMainSections(){["friendsTab","searchTab","requestsTab","profile","chat","adminPanel","settings","profileEditor"].forEach(hide)}
-
-async function setOffline(){
- if(!me)return;
- try{await update(ref(db,"status/"+me.uid),{state:"offline",lastChanged:Date.now(),typingTo:null})}catch(e){console.warn(e)}
-}
+async function setOffline(){if(!me)return;try{await update(ref(db,"status/"+me.uid),{state:"offline",lastChanged:Date.now(),typingTo:null})}catch{}}
 function setupPresence(){
- if(!me)return;
- const statusRef=ref(db,"status/"+me.uid);
+ if(!me)return;const statusRef=ref(db,"status/"+me.uid);
  stopConnection=onValue(ref(db,".info/connected"),async snap=>{
   if(snap.val()!==true||!me)return;
-  try{
-   await onDisconnect(statusRef).update({state:"offline",lastChanged:serverTimestamp(),typingTo:null});
-   await update(statusRef,{state:"online",lastChanged:Date.now()});
-   $("status").textContent="● В сети";
-  }catch(e){console.warn("Presence:",e)}
+  try{await onDisconnect(statusRef).update({state:"offline",lastChanged:serverTimestamp(),typingTo:null});await update(statusRef,{state:"online",lastChanged:Date.now()});$("status").textContent="● В сети"}catch{}
  });
 }
-function formatLastSeen(value){
- if(!value)return "Время посещения неизвестно";
- const date=new Date(value);
- if(Number.isNaN(date.getTime()))return "Время посещения неизвестно";
- return "Был(а) в сети: "+date.toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
-}
+function formatLastSeen(v){if(!v)return "Время посещения неизвестно";const d=new Date(v);return Number.isNaN(d.getTime())?"Время посещения неизвестно":"Был(а) в сети: "+d.toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}
 function listenPresence(uid,targetId){
- const target=$(targetId);
- if(!target)return null;
+ const target=$(targetId);if(!target)return null;
  return onValue(ref(db,"status/"+uid),snap=>{
   const s=snap.val();
-  if(targetId==="friendPresence"&&s?.typingTo===me?.uid){
-   target.innerHTML='<span class="onlineDot"></span><span class="typingText">печатает...</span>';
-   return;
-  }
-  if(s?.state==="online")target.innerHTML='<span class="onlineDot"></span>В сети';
-  else target.innerHTML='<span class="offlineDot"></span>'+clean(formatLastSeen(s?.lastChanged));
+  if(targetId==="friendPresence"&&s?.typingTo===me?.uid){target.innerHTML='<span class="onlineDot"></span><span class="typingText">печатает...</span>';return}
+  target.innerHTML=s?.state==="online"?'<span class="onlineDot"></span>В сети':'<span class="offlineDot"></span>'+clean(formatLastSeen(s?.lastChanged));
  },()=>{target.textContent="Статус недоступен"});
 }
-
 async function claimUsername(uname,uid,oldUname=""){
- const uRef=ref(db,"usernames/"+uname);
- const snap=await get(uRef);
+ const uRef=ref(db,"usernames/"+uname),snap=await get(uRef);
  if(snap.exists()&&snap.val()!==uid)throw new Error("Этот @username уже занят.");
  await set(uRef,uid);
- if(oldUname&&oldUname!==uname){
-  const oldSnap=await get(ref(db,"usernames/"+oldUname));
-  if(oldSnap.val()===uid)await set(ref(db,"usernames/"+oldUname),null);
- }
+ if(oldUname&&oldUname!==uname){const o=await get(ref(db,"usernames/"+oldUname));if(o.val()===uid)await set(ref(db,"usernames/"+oldUname),null)}
 }
-
 let pendingAuthPass="";
 $("register").onclick=async()=>{
  const email=$("email").value.trim(),password=$("password").value,nickname=$("nickname").value.trim(),uname=normalizeUsername($("username").value);
  if(!email||!password||!nickname){$("authError").textContent="Заполни почту, пароль и никнейм.";return}
  if(uname&&!isValidUsername(uname)){$("authError").textContent="Username: 3–24 символа (a-z, 0-9, _).";return}
- try{
-  pendingProfile={nickname:nickname.slice(0,40),username:uname};
-  pendingAuthPass=$("rememberAccount").checked?password:"";
-  await createUserWithEmailAndPassword(auth,email,password);
- }catch(e){$("authError").textContent=errorText(e);pendingProfile=null;pendingAuthPass=""}
+ try{pendingProfile={nickname:nickname.slice(0,40),username:uname};pendingAuthPass=$("rememberAccount").checked?password:"";await createUserWithEmailAndPassword(auth,email,password)}
+ catch(e){$("authError").textContent=errorText(e);pendingProfile=null;pendingAuthPass=""}
 };
 $("login").onclick=async()=>{
  const email=$("email").value.trim(),password=$("password").value;
- try{
-  $("authError").textContent="Выполняется вход...";
-  pendingAuthPass=$("rememberAccount").checked?password:"";
-  await signInWithEmailAndPassword(auth,email,password);
- }catch(e){$("authError").textContent=errorText(e);pendingAuthPass=""}
+ try{$("authError").textContent="Выполняется вход...";pendingAuthPass=$("rememberAccount").checked?password:"";await signInWithEmailAndPassword(auth,email,password)}
+ catch(e){$("authError").textContent=errorText(e);pendingAuthPass=""}
 };
-$("settingsLogout").onclick=async()=>{
- if(!confirm("Выйти из аккаунта?"))return;
- await setOffline();await signOut(auth);
-};
-$("addAccountBtn").onclick=async()=>{
- $("email").value="";$("password").value="";$("nickname").value="";$("username").value="";$("authError").textContent="";
- await setOffline();await signOut(auth);
-};
+$("settingsLogout").onclick=async()=>{if(!confirm("Выйти из аккаунта?"))return;await setOffline();await signOut(auth)};
+$("addAccountBtn").onclick=async()=>{$("email").value="";$("password").value="";$("nickname").value="";$("username").value="";$("authError").textContent="";await setOffline();await signOut(auth)};
 
 onAuthStateChanged(auth,async user=>{
- stopAll();applyPersonalTheme(user);
- if(!user){
-  me=null;myProfile=null;isOwner=false;isAdmin=false;usersCache.clear();
-  hide("adminEntry");hide("adminPanel");hide("messenger");show("auth");
-  $("status").textContent="Не авторизован";return;
- }
- me=user;switchingAccount=false;
+ stopAll();
+ if(!user){me=null;myProfile=null;isOwner=false;isAdmin=false;usersCache.clear();dyApplyTheme("default");hide("adminEntry");hide("adminPanel");hide("messenger");show("auth");$("status").textContent="Не авторизован";return}
+ me=user;isOwner=user.uid===OWNER_UID;isAdmin=isOwner;dyApplyTheme(dyLoadTheme());
  try{
   const profileRef=ref(db,"users/"+me.uid);let snap=await get(profileRef);
   if(!snap.exists()){
-   const nick=(pendingProfile?.nickname||user.email?.split("@")[0]||"Пользователь").slice(0,40);
-   const uname=pendingProfile?.username||"";
+   const nick=(pendingProfile?.nickname||user.email?.split("@")[0]||"Пользователь").slice(0,40),uname=pendingProfile?.username||"";
    const data={uid:me.uid,nickname:nick,username:uname,createdAt:Date.now()};
    await set(profileRef,data);
-   if(uname){
-    try{await claimUsername(uname,me.uid)}catch(e){data.username="";await set(profileRef,data)}
-   }
+   if(uname){try{await claimUsername(uname,me.uid)}catch{data.username="";await set(profileRef,data)}}
    snap=await get(profileRef);
   }
-  pendingProfile=null;
-  myProfile=snap.val();
-  usersCache.set(me.uid,myProfile);
-  syncMyHeader();
-  upsertSavedAccount({
-   uid:me.uid,
-   email:user.email||"",
-   nickname:myProfile.nickname,
-   username:myProfile.username||"",
-   avatar:myProfile.avatar||"",
-   ...(pendingAuthPass?{password:pendingAuthPass}:{})
-  });
-  pendingAuthPass="";
-  $("status").textContent="● В сети";
-  show("messenger");hide("auth");
-  setupPresence();loadFriends();loadRequests();await initAdminPanel();
+  pendingProfile=null;myProfile=snap.val();usersCache.set(me.uid,myProfile);syncMyHeader();
+  upsertSavedAccount({uid:me.uid,email:user.email||"",nickname:myProfile.nickname,username:myProfile.username||"",avatar:myProfile.avatar||"",...(pendingAuthPass?{password:pendingAuthPass}:{})});
+  pendingAuthPass="";$("status").textContent="● В сети";show("messenger");hide("auth");setupPresence();loadFriends();loadRequests();await initAdminPanel();
  }catch(e){$("authError").textContent=errorText(e)}
 });
 
 function syncMyHeader(){
- $("myName").textContent=myProfile.nickname;
- $("myUsername").textContent=myProfile.username?"@"+myProfile.username:"username не задан";
+ $("myName").textContent=myProfile.nickname;$("myUsername").textContent=myProfile.username?"@"+myProfile.username:"username не задан";
  renderAvatar($("myAvatar"),myProfile,myProfile.nickname);
- $("editorCurrentNick").textContent=myProfile.nickname;
- $("editorCurrentUser").textContent=myProfile.username?"@"+myProfile.username:"username не задан";
+ $("editorCurrentNick").textContent=myProfile.nickname;$("editorCurrentUser").textContent=myProfile.username?"@"+myProfile.username:"username не задан";
  renderAvatar($("editorAvatar"),myProfile,myProfile.nickname);
 }
-
 $("saveNickname").onclick=async()=>{
- if(!me||!myProfile)return;
- const nick=$("newNickname").value.trim();
- if(!nick||nick.length>40){toast("Никнейм должен быть от 1 до 40 символов.");return}
- try{
-  const updated={...myProfile,nickname:nick};
-  await set(ref(db,"users/"+me.uid),updated);
-  myProfile=updated;usersCache.set(me.uid,updated);
-  syncMyHeader();upsertSavedAccount({uid:me.uid,email:me.email||"",nickname:nick,username:myProfile.username||"",avatar:myProfile.avatar||""});
-  $("newNickname").value="";
-  toast("Никнейм обновлён!");
- }catch(e){toast(errorText(e))}
+ const nick=$("newNickname").value.trim();if(!nick||nick.length>40){toast("Никнейм: 1–40 символов.");return}
+ try{const updated={...myProfile,nickname:nick};await set(ref(db,"users/"+me.uid),updated);myProfile=updated;usersCache.set(me.uid,updated);syncMyHeader();upsertSavedAccount({uid:me.uid,email:me.email||"",nickname:nick,username:myProfile.username||"",avatar:myProfile.avatar||""});$("newNickname").value="";toast("Никнейм обновлён!")}catch(e){toast(errorText(e))}
 };
-
 $("saveUsername").onclick=async()=>{
- if(!me||!myProfile)return;
- const uname=normalizeUsername($("newUsername").value);
- if(!isValidUsername(uname)){toast("Username: 3–24 символа (a-z, 0-9, _).");return}
- try{
-  await claimUsername(uname,me.uid,myProfile.username||"");
-  const updated={...myProfile,username:uname};
-  await set(ref(db,"users/"+me.uid),updated);
-  myProfile=updated;usersCache.set(me.uid,updated);
-  syncMyHeader();upsertSavedAccount({uid:me.uid,email:me.email||"",nickname:myProfile.nickname,username:uname,avatar:myProfile.avatar||""});
-  $("newUsername").value="";
-  toast("Username @" + uname + " сохранён!");
- }catch(e){toast(errorText(e))}
+ const uname=normalizeUsername($("newUsername").value);if(!isValidUsername(uname)){toast("Username: 3–24 символа (a-z, 0-9, _).");return}
+ try{await claimUsername(uname,me.uid,myProfile.username||"");const updated={...myProfile,username:uname};await set(ref(db,"users/"+me.uid),updated);myProfile=updated;usersCache.set(me.uid,updated);syncMyHeader();upsertSavedAccount({uid:me.uid,email:me.email||"",nickname:myProfile.nickname,username:uname,avatar:myProfile.avatar||""});$("newUsername").value="";toast("Username @"+uname+" сохранён!")}catch(e){toast(errorText(e))}
 };
-
 function compressAvatar(file){
  return new Promise((resolve,reject)=>{
-  const reader=new FileReader();
-  reader.onload=()=>{
-   const img=new Image();
-   img.onload=()=>{
-    const size=160,canvas=document.createElement("canvas");
-    canvas.width=size;canvas.height=size;
-    const ctx=canvas.getContext("2d");
-    const minSide=Math.min(img.width,img.height);
-    const sx=(img.width-minSide)/2,sy=(img.height-minSide)/2;
-    ctx.drawImage(img,sx,sy,minSide,minSide,0,0,size,size);
-    const dataUrl=canvas.toDataURL("image/jpeg",0.72);
-    if(dataUrl.length>175000)reject(new Error("Фото слишком тяжёлое даже после сжатия."));
-    else resolve(dataUrl);
-   };
-   img.onerror=()=>reject(new Error("Не удалось прочитать изображение."));
-   img.src=reader.result;
-  };
-  reader.onerror=()=>reject(new Error("Ошибка чтения файла."));
-  reader.readAsDataURL(file);
+  const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const s=160,c=document.createElement("canvas");c.width=s;c.height=s;const ctx=c.getContext("2d"),m=Math.min(img.width,img.height);ctx.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,s,s);const out=c.toDataURL("image/jpeg",.72);out.length>175000?reject(new Error("Фото слишком тяжёлое.")):resolve(out)};img.onerror=()=>reject(new Error("Ошибка изображения."));img.src=r.result};r.onerror=()=>reject(new Error("Ошибка чтения."));r.readAsDataURL(file);
  });
 }
-
 $("avatarInput").onchange=async e=>{
- const file=e.target.files?.[0];
- if(!file||!me||!myProfile)return;
- try{
-  const avatar=await compressAvatar(file);
-  const updated={...myProfile,avatar};
-  await set(ref(db,"users/"+me.uid),updated);
-  myProfile=updated;usersCache.set(me.uid,updated);
-  syncMyHeader();upsertSavedAccount({uid:me.uid,email:me.email||"",nickname:myProfile.nickname,username:myProfile.username||"",avatar});
-  toast("Аватарка обновлена!");
- }catch(err){toast(errorText(err))}
- finally{e.target.value=""}
+ const file=e.target.files?.[0];if(!file||!me||!myProfile)return;
+ try{const avatar=await compressAvatar(file);const updated={...myProfile,avatar};await set(ref(db,"users/"+me.uid),updated);myProfile=updated;usersCache.set(me.uid,updated);syncMyHeader();upsertSavedAccount({uid:me.uid,email:me.email||"",nickname:myProfile.nickname,username:myProfile.username||"",avatar});toast("Аватарка обновлена!")}catch(err){toast(errorText(err))}finally{e.target.value=""}
 };
-
 $("removeAvatar").onclick=async()=>{
  if(!me||!myProfile)return;
- try{
-  const updated={...myProfile};delete updated.avatar;
-  await set(ref(db,"users/"+me.uid),updated);
-  myProfile=updated;usersCache.set(me.uid,updated);
-  syncMyHeader();upsertSavedAccount({uid:me.uid,email:me.email||"",nickname:myProfile.nickname,username:myProfile.username||"",avatar:""});
-  toast("Аватарка удалена.");
- }catch(e){toast(errorText(e))}
+ try{const updated={...myProfile};delete updated.avatar;await set(ref(db,"users/"+me.uid),updated);myProfile=updated;usersCache.set(me.uid,updated);syncMyHeader();upsertSavedAccount({uid:me.uid,email:me.email||"",nickname:myProfile.nickname,username:myProfile.username||"",avatar:""});toast("Аватарка удалена.")}catch(e){toast(errorText(e))}
 };
 
-document.querySelectorAll("[data-tab]").forEach(btn=>btn.onclick=()=>switchTab(btn.dataset.tab));
-function switchTab(tab){
- hideMainSections();show("mainTabs");
- document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
- show(tab+"Tab");
- if(stopMessages){stopMessages();stopMessages=null}
-}
-$("settingsOpen").onclick=()=>{hideMainSections();hide("mainTabs");renderSavedAccounts();show("settings")};
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+function switchTab(tab){hideMainSections();show("mainTabs");document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));show(tab+"Tab");if(stopMessages){stopMessages();stopMessages=null}}
+$("settingsOpen").onclick=()=>{hideMainSections();hide("mainTabs");renderSavedAccounts();dyRenderThemeSwitcher(dyLoadTheme());show("settings")};
 $("settingsBack").onclick=()=>{hide("settings");show("mainTabs");switchTab("friends")};
-$("profileEditorOpen").onclick=()=>{
- hideMainSections();hide("mainTabs");
- $("newNickname").value=myProfile?.nickname||"";
- $("newUsername").value=myProfile?.username||"";
- syncMyHeader();show("profileEditor");
-};
+$("profileEditorOpen").onclick=()=>{hideMainSections();hide("mainTabs");$("newNickname").value=myProfile?.nickname||"";$("newUsername").value=myProfile?.username||"";syncMyHeader();show("profileEditor")};
 $("profileEditorBack").onclick=()=>{hide("profileEditor");renderSavedAccounts();show("settings")};
 $("settingsProfile").onclick=()=>openProfile(me.uid,$("myName").textContent,"settings");
 $("openFriendProfile").onclick=()=>openProfile(friend,friendNickname,"chat");
-
-$("profileBack").onclick=()=>{
- hide("profile");
- if(profileReturn==="chat")show("chat");
- else if(profileReturn==="adminPanel"){show("adminPanel");hide("mainTabs")}
- else if(profileReturn==="settings"){show("settings");hide("mainTabs")}
- else{show("mainTabs");show(profileReturn+"Tab")}
-};
+$("profileBack").onclick=()=>{hide("profile");if(profileReturn==="chat")show("chat");else if(profileReturn==="adminPanel"){show("adminPanel");hide("mainTabs")}else if(profileReturn==="settings"){show("settings");hide("mainTabs")}else{show("mainTabs");show(profileReturn+"Tab")}};
 
 async function openProfile(uid,nickname,backTo="friends"){
- if(!me||!uid)return;
- profileReturn=backTo;
- hideMainSections();hide("mainTabs");show("profile");
- $("profileName").textContent=nickname||"Пользователь";
- $("profileAvatar").textContent=initials(nickname);
- $("profileUsername").textContent="";
- $("profileUid").textContent="UID: "+uid;
- $("profileBadges").innerHTML="";
- $("profileInfo").textContent="Загрузка профиля...";
- $("profileActions").innerHTML="";
- $("profilePresence").textContent="";
+ if(!me||!uid)return;profileReturn=backTo;hideMainSections();hide("mainTabs");show("profile");
+ $("profileName").textContent=nickname||"Пользователь";$("profileAvatar").textContent=initials(nickname);$("profileUsername").textContent="";$("profileUid").textContent="UID: "+uid;$("profileBadges").innerHTML="";$("profileInfo").textContent="Загрузка профиля...";$("profileActions").innerHTML="";$("profilePresence").textContent="";
  if(stopProfilePresence){stopProfilePresence();stopProfilePresence=null}
  if(uid!==me.uid)stopProfilePresence=listenPresence(uid,"profilePresence");
  try{
-  const [u,adminSnap,scamSnap,ownerBadgeSnap]=await Promise.all([
-   getUserCached(uid,true),get(ref(db,"admins/"+uid)),get(ref(db,"scamLabels/"+uid)),get(ref(db,"ownerBadgeVisible"))
-  ]);
+  const [u,adminSnap,scamSnap,ownerBadgeSnap]=await Promise.all([getUserCached(uid,true),get(ref(db,"admins/"+uid)),get(ref(db,"scamLabels/"+uid)),get(ref(db,"ownerBadgeVisible"))]);
   if(!u)throw new Error("Пользователь не найден.");
-  $("profileName").textContent=u.nickname||nickname||"Пользователь";
-  $("profileUsername").textContent=u.username?"@"+u.username:"";
-  renderAvatar($("profileAvatar"),u,u.nickname||nickname);
+  $("profileName").textContent=u.nickname||nickname||"Пользователь";$("profileUsername").textContent=u.username?"@"+u.username:"";renderAvatar($("profileAvatar"),u,u.nickname||nickname);
   $("profileInfo").textContent="В Dydap с "+new Date(u.createdAt||Date.now()).toLocaleDateString("ru-RU");
   const isTargetOwner=uid===OWNER_UID,isTargetAdmin=adminSnap.val()===true,isScam=scamSnap.val()===true,ownerVisible=ownerBadgeSnap.val()!==false;
   const badges=$("profileBadges");
@@ -638,53 +538,19 @@ async function openProfile(uid,nickname,backTo="friends"){
   if(isTargetOwner&&ownerVisible)badges.innerHTML+='<span class="badge badge-owner">OWNER</span>';
   if(!badges.innerHTML)badges.innerHTML='<span class="muted">Особых меток нет</span>';
   const actions=$("profileActions");
-  if(uid===me.uid){
-   const b=document.createElement("button");b.className="primary";b.textContent="Редактор профиля";b.onclick=()=>$("profileEditorOpen").click();actions.appendChild(b);
-  }else if(!isFriend(uid)){
-   const b=document.createElement("button");b.className="primary";b.textContent="Добавить в друзья";b.onclick=()=>sendRequest(uid);actions.appendChild(b);
-  }else{
-   const b=document.createElement("button");b.className="primary";b.textContent="Написать";b.onclick=()=>openChat(uid,u.nickname||"Пользователь");actions.appendChild(b);
-   const rm=document.createElement("button");rm.className="danger";rm.textContent="Удалить из друзей";rm.onclick=()=>removeFriend(uid);actions.appendChild(rm);
-  }
-  if(isOwner&&!isScam){
-   const b=document.createElement("button");b.className="danger";b.textContent="Поставить SCAM навсегда";b.onclick=()=>markScam(uid);actions.appendChild(b);
-  }
-  if(isOwner&&isTargetAdmin){
-   const b=document.createElement("button");b.className="danger";b.textContent="Снять ADMINS";b.onclick=()=>removeAdmin(uid);actions.appendChild(b);
-  }
-  if(isOwner&&isTargetOwner){
-   const b=document.createElement("button");b.className="secondary";b.textContent=ownerVisible?"Скрыть метку OWNER":"Показать метку OWNER";b.onclick=toggleOwnerBadge;actions.appendChild(b);
-  }
+  if(uid===me.uid){const b=document.createElement("button");b.className="primary";b.textContent="Редактор профиля";b.onclick=()=>$("profileEditorOpen").click();actions.appendChild(b)}
+  else if(!isFriend(uid)){const b=document.createElement("button");b.className="primary";b.textContent="Добавить в друзья";b.onclick=()=>sendRequest(uid);actions.appendChild(b)}
+  else{const b=document.createElement("button");b.className="primary";b.textContent="Написать";b.onclick=()=>openChat(uid,u.nickname||"Пользователь");actions.appendChild(b);const rm=document.createElement("button");rm.className="danger";rm.textContent="Удалить из друзей";rm.onclick=()=>removeFriend(uid);actions.appendChild(rm)}
+  if(isOwner&&!isScam){const b=document.createElement("button");b.className="danger";b.textContent="Поставить SCAM навсегда";b.onclick=()=>markScam(uid);actions.appendChild(b)}
+  if(isOwner&&isTargetAdmin){const b=document.createElement("button");b.className="danger";b.textContent="Снять ADMINS";b.onclick=()=>removeAdmin(uid);actions.appendChild(b)}
+  if(isOwner&&isTargetOwner){const b=document.createElement("button");b.className="secondary";b.textContent=ownerVisible?"Скрыть метку OWNER":"Показать метку OWNER";b.onclick=toggleOwnerBadge;actions.appendChild(b)}
  }catch(e){$("profileInfo").textContent=errorText(e)}
 }
-
 function isFriend(uid){return window.__friendIds?.has(uid)||false}
 window.__friendIds=new Set();
-
-async function removeFriend(uid){
- if(!confirm("Удалить пользователя из друзей?"))return;
- try{
-  await set(ref(db,"friends/"+me.uid+"/"+uid),null);
-  toast("Удалён из друзей.");
-  openProfile(uid,$("profileName").textContent,profileReturn);
- }catch(e){toast(errorText(e))}
-}
-
-async function markScam(uid){
- if(!isOwner){toast("Только владелец может ставить SCAM.");return}
- if(!confirm("Поставить SCAM навсегда? Эту метку нельзя будет снять."))return;
- try{await set(ref(db,"scamLabels/"+uid),true);toast("Метка SCAM установлена навсегда.");openProfile(uid,$("profileName").textContent,profileReturn)}
- catch(e){toast(errorText(e))}
-}
-async function toggleOwnerBadge(){
- if(!isOwner)return;
- try{
-  const r=ref(db,"ownerBadgeVisible"),snap=await get(r);
-  await set(r,snap.val()===false?true:false);
-  toast(snap.val()===false?"Метка OWNER включена.":"Метка OWNER скрыта.");
-  openProfile(OWNER_UID,$("myName").textContent,profileReturn);
- }catch(e){toast(errorText(e))}
-}
+async function removeFriend(uid){if(!confirm("Удалить из друзей?"))return;try{await set(ref(db,"friends/"+me.uid+"/"+uid),null);toast("Удалён из друзей.");openProfile(uid,$("profileName").textContent,profileReturn)}catch(e){toast(errorText(e))}}
+async function markScam(uid){if(!isOwner)return;if(!confirm("Поставить SCAM навсегда?"))return;try{await set(ref(db,"scamLabels/"+uid),true);toast("SCAM установлен.");openProfile(uid,$("profileName").textContent,profileReturn)}catch(e){toast(errorText(e))}}
+async function toggleOwnerBadge(){if(!isOwner)return;try{const r=ref(db,"ownerBadgeVisible"),s=await get(r);await set(r,s.val()===false?true:false);toast("Метка OWNER обновлена.");openProfile(OWNER_UID,$("myName").textContent,profileReturn)}catch(e){toast(errorText(e))}}
 $("toggleOwnerBadge").onclick=toggleOwnerBadge;
 
 function loadFriends(){
@@ -692,415 +558,130 @@ function loadFriends(){
   const list=$("friendsList");list.innerHTML="";
   const ids=snap.exists()?Object.keys(snap.val()).filter(k=>snap.val()[k]===true):[];
   window.__friendIds=new Set(ids);
-  if(!ids.length){list.innerHTML=empty("Пока нет друзей. Найди кого-нибудь!");return}
-  const currentIds=new Set(ids);
-  for(const [uid,stop] of presenceStops){if(!currentIds.has(uid)){stop();presenceStops.delete(uid)}}
+  if(!ids.length){list.innerHTML=empty("Пока нет друзей.");return}
   for(const uid of ids){
-   try{
-    const u=await getUserCached(uid);if(!u)continue;
-    const el=document.createElement("div");el.className="item";
-    const unameLine=u.username?` <span class="muted">@${clean(u.username)}</span>`:"";
-    el.innerHTML=`<div class="user"><div class="avatar friendAv"></div><div><b>${clean(u.nickname)}</b>${unameLine}<div class="presenceText friendStatus">Проверка статуса...</div></div></div><div class="row"><button class="small profileBtn">Профиль</button><button class="small chatBtn">Чат</button></div>`;
-    renderAvatar(el.querySelector(".friendAv"),u,u.nickname);
-    el.querySelector(".profileBtn").onclick=()=>openProfile(uid,u.nickname,"friends");
-    el.querySelector(".chatBtn").onclick=()=>openChat(uid,u.nickname);
-    list.appendChild(el);
-    if(!presenceStops.has(uid)){
-     const statusEl=el.querySelector(".friendStatus");
-     const stop=onValue(ref(db,"status/"+uid),s=>{
-      const v=s.val();
-      statusEl.innerHTML=v?.state==="online"?'<span class="onlineDot"></span>В сети':'<span class="offlineDot"></span>'+clean(formatLastSeen(v?.lastChanged));
-     });
-     presenceStops.set(uid,stop);
-    }
-   }catch(e){console.error(e)}
+   const u=await getUserCached(uid);if(!u)continue;
+   const el=document.createElement("div");el.className="item";
+   el.innerHTML=`<div class="user"><div class="avatar friendAv"></div><div><b>${clean(u.nickname)}</b>${u.username?` <span class="muted">@${clean(u.username)}</span>`:""}<div class="presenceText friendStatus">Проверка статуса...</div></div></div><div class="row"><button class="small profileBtn">Профиль</button><button class="small chatBtn">Чат</button></div>`;
+   renderAvatar(el.querySelector(".friendAv"),u,u.nickname);
+   el.querySelector(".profileBtn").onclick=()=>openProfile(uid,u.nickname,"friends");
+   el.querySelector(".chatBtn").onclick=()=>openChat(uid,u.nickname);
+   list.appendChild(el);
+   const statusEl=el.querySelector(".friendStatus");
+   if(presenceStops.has(uid))presenceStops.get(uid)();
+   presenceStops.set(uid,onValue(ref(db,"status/"+uid),s=>{const v=s.val();statusEl.innerHTML=v?.state==="online"?'<span class="onlineDot"></span>В сети':'<span class="offlineDot"></span>'+clean(formatLastSeen(v?.lastChanged))}));
   }
  });
 }
-
 function loadRequests(){
  stopRequests=onValue(ref(db,"friendRequests/"+me.uid),async snap=>{
   const list=$("requestsList");list.innerHTML="";
   if(!snap.exists()){list.innerHTML=empty("Новых заявок пока нет.");return}
   for(const [requestId,r] of Object.entries(snap.val())){
-   try{
-    const u=await getUserCached(r.from);if(!u)continue;
-    const el=document.createElement("div");el.className="item";
-    el.innerHTML=`<div class="user"><div class="avatar reqAv"></div><div><b>${clean(u.nickname)}</b>${u.username?`<div class="muted">@${clean(u.username)}</div>`:""}</div></div><div class="row"><button class="small profileBtn">Профиль</button><button class="small acceptBtn">Принять</button><button class="danger declineBtn">✕</button></div>`;
-    renderAvatar(el.querySelector(".reqAv"),u,u.nickname);
-    el.querySelector(".profileBtn").onclick=()=>openProfile(r.from,u.nickname,"requests");
-    el.querySelector(".acceptBtn").onclick=()=>acceptRequest(requestId,r.from);
-    el.querySelector(".declineBtn").onclick=()=>declineRequest(requestId);
-    list.appendChild(el);
-   }catch(e){console.error(e)}
+   const u=await getUserCached(r.from);if(!u)continue;
+   const el=document.createElement("div");el.className="item";
+   el.innerHTML=`<div class="user"><div class="avatar reqAv"></div><div><b>${clean(u.nickname)}</b>${u.username?`<div class="muted">@${clean(u.username)}</div>`:""}</div></div><div class="row"><button class="small profileBtn">Профиль</button><button class="small acceptBtn">Принять</button><button class="danger declineBtn">✕</button></div>`;
+   renderAvatar(el.querySelector(".reqAv"),u,u.nickname);
+   el.querySelector(".profileBtn").onclick=()=>openProfile(r.from,u.nickname,"requests");
+   el.querySelector(".acceptBtn").onclick=()=>acceptRequest(requestId,r.from);
+   el.querySelector(".declineBtn").onclick=()=>declineRequest(requestId);
+   list.appendChild(el);
   }
  });
 }
-
-async function sendRequest(uid){
- try{
-  const existing=await get(ref(db,"friends/"+me.uid+"/"+uid));if(existing.exists()){toast("Вы уже друзья!");return}
-  const requestId=me.uid+"_"+uid;
-  await set(ref(db,"friendRequests/"+uid+"/"+requestId),{from:me.uid,to:uid,createdAt:Date.now()});
-  toast("Заявка отправлена!");
- }catch(e){toast(errorText(e))}
-}
-async function acceptRequest(requestId,uid){
- try{
-  await update(ref(db),{["friends/"+me.uid+"/"+uid]:true,["friends/"+uid+"/"+me.uid]:true,["friendRequests/"+me.uid+"/"+requestId]:null});
-  toast("Теперь вы друзья!");
- }catch(e){toast(errorText(e))}
-}
-async function declineRequest(requestId){
- try{
-  await set(ref(db,"friendRequests/"+me.uid+"/"+requestId),null);
-  toast("Заявка отклонена.");
- }catch(e){toast(errorText(e))}
-}
-
+async function sendRequest(uid){try{const ex=await get(ref(db,"friends/"+me.uid+"/"+uid));if(ex.exists()){toast("Вы уже друзья!");return}await set(ref(db,"friendRequests/"+uid+"/"+me.uid+"_"+uid),{from:me.uid,to:uid,createdAt:Date.now()});toast("Заявка отправлена!")}catch(e){toast(errorText(e))}}
+async function acceptRequest(requestId,uid){try{await update(ref(db),{["friends/"+me.uid+"/"+uid]:true,["friends/"+uid+"/"+me.uid]:true,["friendRequests/"+me.uid+"/"+requestId]:null});toast("Теперь вы друзья!")}catch(e){toast(errorText(e))}}
+async function declineRequest(requestId){try{await set(ref(db,"friendRequests/"+me.uid+"/"+requestId),null);toast("Заявка отклонена.")}catch(e){toast(errorText(e))}}
 $("searchInput").oninput=async()=>{
- const query=normalizeUsername($("searchInput").value),results=$("searchResults");
- results.innerHTML="";if(query.length<2)return;
- try{
-  const snap=await get(ref(db,"users"));if(!snap.exists())return;
-  snap.forEach(child=>{
-   const u=child.val();usersCache.set(child.key,u);
-   const nick=(u.nickname||"").toLowerCase(),uname=(u.username||"").toLowerCase();
-   if(u.uid!==me.uid&&(nick.includes(query)||uname.includes(query))){
-    const el=document.createElement("div");el.className="item";
-    el.innerHTML=`<div class="user"><div class="avatar srAv"></div><div><b>${clean(u.nickname)}</b>${u.username?`<div class="muted">@${clean(u.username)}</div>`:""}</div></div><div class="row"><button class="small profileBtn">Профиль</button><button class="small addBtn">Добавить</button></div>`;
-    renderAvatar(el.querySelector(".srAv"),u,u.nickname);
-    el.querySelector(".profileBtn").onclick=()=>openProfile(u.uid,u.nickname,"search");
-    el.querySelector(".addBtn").onclick=()=>sendRequest(u.uid);
-    results.appendChild(el);
-   }
-  });
- }catch(e){results.textContent=errorText(e)}
+ const q=normalizeUsername($("searchInput").value),res=$("searchResults");res.innerHTML="";if(q.length<2)return;
+ const snap=await get(ref(db,"users"));if(!snap.exists())return;
+ snap.forEach(ch=>{const u=ch.val();usersCache.set(ch.key,u);if(u.uid!==me.uid&&((u.nickname||"").toLowerCase().includes(q)||(u.username||"").toLowerCase().includes(q))){const el=document.createElement("div");el.className="item";el.innerHTML=`<div class="user"><div class="avatar srAv"></div><div><b>${clean(u.nickname)}</b>${u.username?`<div class="muted">@${clean(u.username)}</div>`:""}</div></div><div class="row"><button class="small profileBtn">Профиль</button><button class="small addBtn">Добавить</button></div>`;renderAvatar(el.querySelector(".srAv"),u,u.nickname);el.querySelector(".profileBtn").onclick=()=>openProfile(u.uid,u.nickname,"search");el.querySelector(".addBtn").onclick=()=>sendRequest(u.uid);res.appendChild(el)}});
 };
-
 async function openChat(uid,nickname){
  friend=uid;friendNickname=nickname;chatId=[me.uid,uid].sort().join("_");
- const u=await getUserCached(uid);
- $("friendName").textContent=u?.nickname||nickname;
- renderAvatar($("friendAvatar"),u,nickname);
- $("chatError").textContent="";
- $("messages").innerHTML="";
- $("messages").dataset.initialized="false";
- $("messages").dataset.renderId="0";
+ const u=await getUserCached(uid);$("friendName").textContent=u?.nickname||nickname;renderAvatar($("friendAvatar"),u,nickname);
+ $("chatError").textContent="";$("messages").innerHTML="";$("messages").dataset.initialized="false";$("messages").dataset.renderId="0";
  clearReply();hide("stickerPanel");stopRecording(false);
-
  if(stopMessages){stopMessages();stopMessages=null}
  if(stopFriendPresence){stopFriendPresence();stopFriendPresence=null}
  stopFriendPresence=listenPresence(uid,"friendPresence");
-
  hideMainSections();hide("mainTabs");show("chat");
-
- try{
-  const chatRef=ref(db,"chats/"+chatId);let snap=await get(chatRef);
-  if(!snap.exists()){
-   const data={members:{[me.uid]:true,[uid]:true},createdAt:Date.now()};
-   try{await set(chatRef,data)}
-   catch(err){snap=await get(chatRef);if(!snap.exists())throw err}
-  }
-  snap=await get(chatRef);
-  if(!snap.exists()||snap.val().members?.[me.uid]!==true||snap.val().members?.[uid]!==true)throw new Error("Участники чата не подтверждены Firebase.");
-  stopMessages=onValue(ref(db,"chatMessages/"+chatId),snap=>renderMessages(snap),e=>$("chatError").textContent=errorText(e));
- }catch(e){$("chatError").textContent=errorText(e)}
+ const chatRef=ref(db,"chats/"+chatId);let snap=await get(chatRef);
+ if(!snap.exists()){try{await set(chatRef,{members:{[me.uid]:true,[uid]:true},createdAt:Date.now()})}catch{}}
+ stopMessages=onValue(ref(db,"chatMessages/"+chatId),s=>renderMessages(s),e=>$("chatError").textContent=errorText(e));
 }
-
 function markIncomingAsRead(entries){
  if(!me||!chatId)return;
- entries.forEach(([id,m])=>{
-  if(m.from!==me.uid&&m.readBy?.[me.uid]!==true){
-   set(ref(db,`chatMessages/${chatId}/${id}/readBy/${me.uid}`),true)
-    .catch(e=>console.warn("Read receipt:",e));
-  }
- });
+ entries.forEach(([id,m])=>{if(m.from!==me.uid&&m.readBy?.[me.uid]!==true)set(ref(db,`chatMessages/${chatId}/${id}/readBy/${me.uid}`),true).catch(()=>{})});
 }
-
 function renderMessages(snap){
- const box=$("messages");
- const oldTop=box.scrollTop,oldHeight=box.scrollHeight,clientHeight=box.clientHeight;
- const firstRender=box.dataset.initialized!=="true";
- const wasAtBottom=firstRender||(oldHeight-clientHeight-oldTop<80);
- const renderId=Number(box.dataset.renderId||0)+1;
+ const box=$("messages"),oldTop=box.scrollTop,oldH=box.scrollHeight,clH=box.clientHeight;
+ const wasAtBottom=box.dataset.initialized!=="true"||(oldH-clH-oldTop<80),renderId=Number(box.dataset.renderId||0)+1;
  box.dataset.renderId=String(renderId);
-
  const entries=snap.exists()?Object.entries(snap.val()).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0)):[];
  box.innerHTML="";
-
  for(const [id,m] of entries){
-  const el=document.createElement("div");
-  el.className="msg"+(m.from===me.uid?" mine":"");
+  const el=document.createElement("div");el.className="msg"+(m.from===me.uid?" mine":"");
   const quote=m.replyTo?`<div class="replyQuote">↪ ${clean(m.replyTo.nickname)}: ${clean(m.replyTo.text)}</div>`:"";
-  let body="";
-  if(m.type==="voice"&&m.audio){
-   body=`<audio controls preload="none" src="${m.audio}"></audio>`;
-  }else if(m.type==="sticker"){
-   body=`<div class="stickerMessage">${clean(m.text)}</div>`;
-  }else{
-   body=`<div>${clean(m.text)}</div>`;
-  }
-  let receipt="";
-  if(m.from===me.uid){
-   const read=m.readBy?.[friend]===true;
-   receipt=`<span class="msgStatus">${read?"✓✓ Прочитано":"✓ Отправлено"}</span>`;
-  }
+  const body=m.type==="voice"&&m.audio?`<audio controls preload="none" src="${m.audio}"></audio>`:m.type==="sticker"?`<div class="stickerMessage">${clean(m.text)}</div>`:`<div>${clean(m.text)}</div>`;
+  const receipt=m.from===me.uid?`<span class="msgStatus">${m.readBy?.[friend]===true?"✓✓ Прочитано":"✓ Отправлено"}</span>`:"";
   el.innerHTML=`<small>${clean(m.nickname||"Пользователь")}</small>${quote}${body}<div class="reactions"></div>${receipt}<div class="msgActions"><button data-reply>↩ Ответить</button><button data-react>😊 Реакция</button></div>`;
-  el.querySelector("[data-reply]").onclick=()=>setReply(id,m);
-  el.querySelector("[data-react]").onclick=()=>chooseReaction(id);
-
-  const reactions=m.reactions||{},counts={};
-  Object.entries(reactions).forEach(([uid,emoji])=>{counts[emoji]=(counts[emoji]||0)+1});
-  const rbox=el.querySelector(".reactions");
-  Object.entries(counts).forEach(([emoji,count])=>{
-   const b=document.createElement("button");
-   b.className="reaction"+(reactions[me.uid]===emoji?" active":"");
-   b.textContent=emoji+" "+count;
-   b.onclick=()=>setReaction(id,emoji);
-   rbox.appendChild(b);
-  });
+  el.querySelector("[data-reply]").onclick=()=>setReply(id,m);el.querySelector("[data-react]").onclick=()=>chooseReaction(id);
+  const reactions=m.reactions||{},counts={};Object.values(reactions).forEach(e=>{counts[e]=(counts[e]||0)+1});
+  const rbox=el.querySelector(".reactions");Object.entries(counts).forEach(([e,c])=>{const b=document.createElement("button");b.className="reaction"+(reactions[me.uid]===e?" active":"");b.textContent=e+" "+c;b.onclick=()=>setReaction(id,e);rbox.appendChild(b)});
   box.appendChild(el);
  }
-
- requestAnimationFrame(()=>{
-  if(box.dataset.renderId!==String(renderId))return;
-  box.scrollTop=wasAtBottom?box.scrollHeight:oldTop;
-  box.dataset.initialized="true";
- });
+ requestAnimationFrame(()=>{if(box.dataset.renderId!==String(renderId))return;box.scrollTop=wasAtBottom?box.scrollHeight:oldTop;box.dataset.initialized="true"});
  markIncomingAsRead(entries);
 }
-
-function setReply(id,m){
- replyTarget={id,text:m.type==="voice"?"🎤 Голосовое сообщение":m.text,nickname:m.nickname||"Пользователь"};
- $("replyPreview").textContent="Ответ на "+replyTarget.nickname+": "+replyTarget.text;
- show("replyBar");$("messageInput").focus();
-}
+function setReply(id,m){replyTarget={id,text:m.type==="voice"?"🎤 Голосовое сообщение":m.text,nickname:m.nickname||"Пользователь"};$("replyPreview").textContent="Ответ на "+replyTarget.nickname+": "+replyTarget.text;show("replyBar");$("messageInput").focus()}
 function clearReply(){replyTarget=null;hide("replyBar");$("replyPreview").textContent=""}
 $("cancelReply").onclick=clearReply;
-
-async function chooseReaction(id){
- const choice=prompt("Выбери реакцию: "+reactionSet.join(" "));
- if(!choice)return;
- if(!reactionSet.includes(choice.trim())){toast("Такой реакции пока нет.");return}
- await setReaction(id,choice.trim());
-}
-async function setReaction(id,emoji){
- try{
-  const messageRef=ref(db,`chatMessages/${chatId}/${id}/reactions/${me.uid}`);
-  const snap=await get(messageRef);
-  await set(messageRef,snap.val()===emoji?null:emoji);
- }catch(e){toast(errorText(e))}
-}
-
-function buildStickerPanel(){
- const panel=$("stickerPanel");panel.innerHTML="";
- stickers.forEach(emoji=>{
-  const b=document.createElement("button");b.className="stickerChoice";b.textContent=emoji;
-  b.onclick=()=>sendSticker(emoji);panel.appendChild(b);
- });
-}
-buildStickerPanel();
-$("stickerToggle").onclick=()=>{$("stickerPanel").classList.toggle("hidden")};
-
-async function sendSticker(emoji){
- if(!friend||!chatId||!me)return;
- try{
-  const cs=await get(ref(db,"chats/"+chatId));
-  if(!cs.exists()||cs.val().members?.[me.uid]!==true||cs.val().members?.[friend]!==true)throw new Error("Чат не найден.");
-  const data={from:me.uid,nickname:$("myName").textContent,text:emoji,type:"sticker",createdAt:Date.now(),readBy:{[me.uid]:true}};
-  await push(ref(db,"chatMessages/"+chatId),data);
-  hide("stickerPanel");
- }catch(e){$("chatError").textContent=errorText(e)}
-}
-
-function stopRecording(sendAudio){
- clearInterval(recordTimer);recordTimer=null;
- hide("voiceTimer");$("voiceBtn").classList.remove("recording");
- if(recorder&&recorder.state!=="inactive"){
-  recorder._sendAudio=sendAudio;
-  recorder.stop();
- }
-}
-
+async function chooseReaction(id){const c=prompt("Выбери реакцию: "+reactionSet.join(" "));if(!c||!reactionSet.includes(c.trim()))return;await setReaction(id,c.trim())}
+async function setReaction(id,emoji){const r=ref(db,`chatMessages/${chatId}/${id}/reactions/${me.uid}`);const s=await get(r);await set(r,s.val()===emoji?null:emoji)}
+function buildStickerPanel(){const p=$("stickerPanel");p.innerHTML="";stickers.forEach(e=>{const b=document.createElement("button");b.className="stickerChoice";b.textContent=e;b.onclick=()=>sendSticker(e);p.appendChild(b)})}
+buildStickerPanel();$("stickerToggle").onclick=()=>$("stickerPanel").classList.toggle("hidden");
+async function sendSticker(emoji){await push(ref(db,"chatMessages/"+chatId),{from:me.uid,nickname:$("myName").textContent,text:emoji,type:"sticker",createdAt:Date.now(),readBy:{[me.uid]:true}});hide("stickerPanel")}
+function stopRecording(sendAudio){clearInterval(recordTimer);recordTimer=null;hide("voiceTimer");$("voiceBtn").classList.remove("recording");if(recorder&&recorder.state!=="inactive"){recorder._sendAudio=sendAudio;recorder.stop()}}
 $("voiceBtn").onclick=async()=>{
  if(recorder&&recorder.state==="recording"){stopRecording(true);return}
- if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){
-  toast("Браузер не поддерживает запись голоса.");return;
- }
- try{
-  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-  recordChunks=[];recordSec=0;
-  const mime=MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?"audio/webm;codecs=opus":"";
-  recorder=new MediaRecorder(stream,mime?{mimeType:mime}:{});
-  recorder._sendAudio=true;
-  recorder.ondataavailable=e=>{if(e.data.size>0)recordChunks.push(e.data)};
-  recorder.onstop=async()=>{
-   stream.getTracks().forEach(t=>t.stop());
-   const shouldSend=recorder._sendAudio;
-   const blob=new Blob(recordChunks,{type:recorder.mimeType||"audio/webm"});
-   recorder=null;
-   if(!shouldSend||!blob.size)return;
-   const reader=new FileReader();
-   reader.onload=async()=>{
-    const dataUrl=String(reader.result||"");
-    if(dataUrl.length>640000){toast("Голосовое слишком длинное для базы.");return}
-    try{
-     const data={from:me.uid,nickname:$("myName").textContent,text:"🎤 Голосовое сообщение",type:"voice",audio:dataUrl,createdAt:Date.now(),readBy:{[me.uid]:true}};
-     if(replyTarget)data.replyTo={...replyTarget};
-     await push(ref(db,"chatMessages/"+chatId),data);
-     clearReply();
-    }catch(e){$("chatError").textContent=errorText(e)}
-   };
-   reader.readAsDataURL(blob);
-  };
-  recorder.start();
-  $("voiceBtn").classList.add("recording");
-  $("voiceTimer").textContent="Запись: 0с (макс. 25с)";
-  show("voiceTimer");
-  recordTimer=setInterval(()=>{
-   recordSec++;
-   $("voiceTimer").textContent=`Запись: ${recordSec}с (макс. 25с)`;
-   if(recordSec>=25)stopRecording(true);
-  },1000);
- }catch(e){toast("Нет доступа к микрофону.")}
+ const stream=await navigator.mediaDevices.getUserMedia({audio:true});recordChunks=[];recordSec=0;
+ recorder=new MediaRecorder(stream);recorder._sendAudio=true;
+ recorder.ondataavailable=e=>{if(e.data.size>0)recordChunks.push(e.data)};
+ recorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());if(!recorder._sendAudio||!recordChunks.length)return;const blob=new Blob(recordChunks,{type:recorder.mimeType||"audio/webm"});const fr=new FileReader();fr.onload=async()=>{const dataUrl=String(fr.result||"");if(dataUrl.length>640000){toast("Слишком длинное голосовое.");return}const data={from:me.uid,nickname:$("myName").textContent,text:"🎤 Голосовое сообщение",type:"voice",audio:dataUrl,createdAt:Date.now(),readBy:{[me.uid]:true}};if(replyTarget)data.replyTo={...replyTarget};await push(ref(db,"chatMessages/"+chatId),data);clearReply()};fr.readAsDataURL(blob)};
+ recorder.start();$("voiceBtn").classList.add("recording");$("voiceTimer").textContent="Запись: 0с (макс. 25с)";show("voiceTimer");
+ recordTimer=setInterval(()=>{recordSec++;$("voiceTimer").textContent=`Запись: ${recordSec}с (макс. 25с)`;if(recordSec>=25)stopRecording(true)},1000);
 };
+async function clearTyping(){if(!me)return;try{await update(ref(db,"status/"+me.uid),{typingTo:null})}catch{}}
+$("back").onclick=()=>{clearTyping();stopRecording(false);if(stopMessages){stopMessages();stopMessages=null}if(stopFriendPresence){stopFriendPresence();stopFriendPresence=null}hide("chat");show("mainTabs");show("friendsTab");clearReply()};
+async function sendMessage(){const m=$("messageInput").value.trim();if(!m||!friend||!chatId)return;const data={from:me.uid,nickname:$("myName").textContent,text:m,createdAt:Date.now(),readBy:{[me.uid]:true}};if(replyTarget)data.replyTo={...replyTarget};await push(ref(db,"chatMessages/"+chatId),data);$("messageInput").value="";clearReply();clearTyping()}
+$("send").onclick=sendMessage;$("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage()});
+$("messageInput").addEventListener("input",async()=>{if(!me||!friend)return;try{await update(ref(db,"status/"+me.uid),{typingTo:friend})}catch{}clearTimeout(typingTimer);typingTimer=setTimeout(clearTyping,2200)});
 
-async function clearTyping(){
- if(!me)return;
- try{await update(ref(db,"status/"+me.uid),{typingTo:null})}catch(e){}
-}
-
-$("back").onclick=()=>{
- clearTyping();stopRecording(false);
- if(stopMessages){stopMessages();stopMessages=null}
- if(stopFriendPresence){stopFriendPresence();stopFriendPresence=null}
- hide("chat");show("mainTabs");show("friendsTab");clearReply();
-};
-
-async function sendMessage(){
- const message=$("messageInput").value.trim();
- if(!message||!friend||!chatId)return;
- if(message.length>2000){$("chatError").textContent="Максимум 2000 символов.";return}
- $("chatError").textContent="";
- try{
-  const cs=await get(ref(db,"chats/"+chatId));
-  if(!cs.exists()||cs.val().members?.[me.uid]!==true||cs.val().members?.[friend]!==true)throw new Error("Чат не найден или участники не подтверждены.");
-  const data={from:me.uid,nickname:$("myName").textContent,text:message,createdAt:Date.now(),readBy:{[me.uid]:true}};
-  if(replyTarget)data.replyTo={...replyTarget};
-  await push(ref(db,"chatMessages/"+chatId),data);
-  $("messageInput").value="";clearReply();clearTyping();
- }catch(e){$("chatError").textContent=errorText(e)}
-}
-$("send").onclick=sendMessage;
-$("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage()});
-$("messageInput").addEventListener("input",async()=>{
- if(!me||!friend)return;
- try{await update(ref(db,"status/"+me.uid),{typingTo:friend})}catch(e){}
- clearTimeout(typingTimer);
- typingTimer=setTimeout(clearTyping,2200);
-});
-
-/* Админ-панель */
 async function initAdminPanel(){
  isOwner=me.uid===OWNER_UID;isAdmin=isOwner;
- if(!isOwner){
-  try{const roleSnap=await get(ref(db,"admins/"+me.uid));isAdmin=roleSnap.val()===true}
-  catch(e){console.warn(e)}
- }
- if(isOwner||isAdmin){
-  show("adminEntry");
-  $("adminRole").textContent=isOwner?"Владелец Dydap — полный доступ.":"Администратор Dydap.";
-  if(isOwner){show("ownerControls");updateOwnerButton()}else hide("ownerControls");
-  loadAdminList();
- }else{hide("adminEntry");hide("adminPanel");hide("ownerControls")}
+ if(!isOwner){try{isAdmin=(await get(ref(db,"admins/"+me.uid))).val()===true}catch{}}
+ dyApplyTheme(dyLoadTheme());
+ if(isOwner||isAdmin){show("adminEntry");$("adminRole").textContent=isOwner?"Владелец Dydap.":"Администратор Dydap.";if(isOwner){show("ownerControls");updateOwnerButton()}else hide("ownerControls");loadAdminList()}
+ else{hide("adminEntry");hide("adminPanel");hide("ownerControls")}
 }
-async function updateOwnerButton(){
- try{
-  const snap=await get(ref(db,"ownerBadgeVisible"));
-  $("toggleOwnerBadge").textContent=snap.val()===false?"Показать метку OWNER":"Скрыть метку OWNER";
- }catch(e){}
-}
-$("adminOpen").onclick=()=>{
- if(!isOwner&&!isAdmin){toast("Нет доступа к админ-панели.");return}
- hideMainSections();hide("mainTabs");show("adminPanel");
-};
+async function updateOwnerButton(){try{const s=await get(ref(db,"ownerBadgeVisible"));$("toggleOwnerBadge").textContent=s.val()===false?"Показать метку OWNER":"Скрыть метку OWNER"}catch{}}
+$("adminOpen").onclick=()=>{if(!isOwner&&!isAdmin)return;hideMainSections();hide("mainTabs");show("adminPanel")};
 $("adminClose").onclick=()=>{hide("adminPanel");show("mainTabs");switchTab("friends")};
-
 async function loadAdminList(){
  if(stopAdminList){stopAdminList();stopAdminList=null}
- if(!isOwner&&!isAdmin)return;
  stopAdminList=onValue(ref(db,"admins"),snap=>{
-  const box=$("adminList");box.innerHTML="";
-  const owner=document.createElement("div");owner.className="item";
-  owner.innerHTML=`<div class="adminMeta"><b>👑 Владелец</b><div class="muted">${OWNER_UID}</div></div><span class="muted">Главный</span>`;
-  box.appendChild(owner);
-  if(snap.exists())Object.entries(snap.val()).filter(([uid,enabled])=>enabled===true&&uid!==OWNER_UID).forEach(([uid])=>{
-   const el=document.createElement("div");el.className="item";
-   el.innerHTML=`<div class="adminMeta"><b>🛡 ADMINS</b><div class="muted">${clean(uid)}</div></div>${isOwner?'<button class="danger">Снять</button>':'<span class="muted">Admin</span>'}`;
-   const btn=el.querySelector("button");if(btn)btn.onclick=()=>removeAdmin(uid);
-   box.appendChild(el);
-  });
-  if(box.children.length===1){
-   const note=document.createElement("div");note.className="muted";
-   note.textContent="Других администраторов пока нет.";box.appendChild(note);
-  }
- },e=>{$("adminList").textContent=errorText(e)});
+  const box=$("adminList");box.innerHTML=`<div class="item"><div class="adminMeta"><b>👑 Владелец</b><div class="muted">${OWNER_UID}</div></div><span class="muted">Главный</span></div>`;
+  if(snap.exists())Object.entries(snap.val()).filter(([uid,v])=>v===true&&uid!==OWNER_UID).forEach(([uid])=>{const el=document.createElement("div");el.className="item";el.innerHTML=`<div class="adminMeta"><b>🛡 ADMINS</b><div class="muted">${clean(uid)}</div></div>${isOwner?'<button class="danger">Снять</button>':'<span class="muted">Admin</span>'}`;const b=el.querySelector("button");if(b)b.onclick=()=>removeAdmin(uid);box.appendChild(el)});
+ });
 }
-async function addAdmin(){
- if(!isOwner){toast("Только владелец может назначать администраторов.");return}
- const uid=$("newAdminUid").value.trim();if(!uid){toast("Введи UID пользователя.");return}
- if(uid===OWNER_UID){toast("Владелец уже имеет полный доступ.");return}
- try{
-  const userSnap=await get(ref(db,"users/"+uid));if(!userSnap.exists()){toast("Пользователь не найден.");return}
-  await set(ref(db,"admins/"+uid),true);$("newAdminUid").value="";toast("ADMINS назначен.");
- }catch(e){toast(errorText(e))}
-}
-$("addAdmin").onclick=addAdmin;
-
-async function removeAdmin(uid){
- if(!isOwner){toast("Только владелец может снимать администраторов.");return}
- if(!confirm("Снять роль ADMINS у этого пользователя?"))return;
- try{await set(ref(db,"admins/"+uid),false);toast("Роль ADMINS снята.")}
- catch(e){toast(errorText(e))}
-}
-
-let adminSearchTimer=null,adminSearchToken=0;
-$("adminSearch").addEventListener("input",()=>{
- clearTimeout(adminSearchTimer);
- const query=normalizeUsername($("adminSearch").value);
- adminSearchTimer=setTimeout(()=>searchAdminUsers(query),250);
-});
-async function searchAdminUsers(query){
- const box=$("adminSearchResults"),token=++adminSearchToken;box.innerHTML="";
- if(!isOwner&&!isAdmin)return;
- if(query.length<2){box.innerHTML=empty("Введи минимум 2 символа для поиска.");return}
- box.innerHTML='<div class="muted">Поиск...</div>';
- try{
-  const snap=await get(ref(db,"users"));if(token!==adminSearchToken)return;
-  if(!snap.exists()){box.innerHTML=empty("Пользователи не найдены.");return}
-  const matches=[];
-  snap.forEach(child=>{
-   const u=child.val()||{},uid=child.key,nick=String(u.nickname||""),uname=String(u.username||"");
-   usersCache.set(uid,u);
-   if(uid.toLowerCase().includes(query)||nick.toLowerCase().includes(query)||uname.toLowerCase().includes(query)){
-    matches.push({uid,nickname:nick||"Без никнейма",username:uname});
-   }
-  });
-  box.innerHTML="";
-  if(!matches.length){box.innerHTML=empty("Ничего не найдено.");return}
-  matches.slice(0,25).forEach(u=>{
-   const el=document.createElement("div");el.className="item";
-   el.innerHTML=`<div class="adminMeta"><b>${clean(u.nickname)}</b>${u.username?` <span class="muted">@${clean(u.username)}</span>`:""}<div class="muted">${clean(u.uid)}</div></div><button class="small">Профиль</button>`;
-   el.querySelector("button").onclick=()=>openProfile(u.uid,u.nickname,"adminPanel");
-   box.appendChild(el);
-  });
-  if(matches.length>25){
-   const more=document.createElement("p");more.className="muted";
-   more.textContent="Показаны первые 25 совпадений. Уточни запрос.";box.appendChild(more);
-  }
- }catch(e){box.innerHTML=empty(errorText(e))}
-}
+$("addAdmin").onclick=async()=>{const uid=$("newAdminUid").value.trim();if(!uid||uid===OWNER_UID)return;await set(ref(db,"admins/"+uid),true);$("newAdminUid").value="";toast("ADMINS назначен.")};
+async function removeAdmin(uid){if(!isOwner||!confirm("Снять ADMINS?"))return;await set(ref(db,"admins/"+uid),false);toast("Роль снята.")}
+$("adminSearch").oninput=async()=>{
+ const q=normalizeUsername($("adminSearch").value),box=$("adminSearchResults");box.innerHTML="";if(q.length<2)return;
+ const snap=await get(ref(db,"users"));if(!snap.exists())return;
+ snap.forEach(ch=>{const u=ch.val()||{},uid=ch.key;usersCache.set(uid,u);if(uid.toLowerCase().includes(q)||(u.nickname||"").toLowerCase().includes(q)||(u.username||"").toLowerCase().includes(q)){const el=document.createElement("div");el.className="item";el.innerHTML=`<div class="adminMeta"><b>${clean(u.nickname||"Без никнейма")}</b><div class="muted">${clean(uid)}</div></div><button class="small">Профиль</button>`;el.querySelector("button").onclick=()=>openProfile(uid,u.nickname,"adminPanel");box.appendChild(el)}});
+};
 </script>
 </body>
 </html>
