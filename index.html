@@ -331,7 +331,7 @@ html.theme-metal .msg.mine{background:linear-gradient(135deg,#475569,#27303d);bo
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import {getDatabase,ref,set,get,push,onValue,update,onDisconnect,serverTimestamp,remove} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+import {getDatabase,ref,set,get,push,onValue,onChildAdded,update,onDisconnect,serverTimestamp,remove} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
 const firebaseConfig={
  apiKey:"AIzaSyCYGReMmNez1O47AQG8w3hN08w4bwClSzc",
@@ -354,7 +354,7 @@ let recorder=null,recordChunks=[],recordTimer=null,recordSec=0;
 const presenceStops=new Map(),usersCache=new Map(),reactionSet=["❤️","😂","🔥","👍","😮","👏"];
 
 /* WebRTC звонки */
-let pc=null,localStream=null,activeCallChatId=null,stopCallSignal=null,stopIceRemote=null,pendingIncoming=null,micMuted=false,camOff=false;
+let pc=null,localStream=null,activeCallChatId=null,stopCallSignal=null,stopIceRemote=null,pendingIncoming=null,micMuted=false,camOff=false,seenIce=new Set();
 
 function show(id){$(id)?.classList.remove("hidden")}
 function hide(id){$(id)?.classList.add("hidden")}
@@ -631,10 +631,9 @@ async function openChat(uid,nickname){
  if(stopMessages){stopMessages();stopMessages=null}
  if(stopFriendPresence){stopFriendPresence();stopFriendPresence=null}
  stopFriendPresence=listenPresence(uid,"friendPresence");
- listenIncomingCall(chatId);
  hideMainSections();hide("mainTabs");show("chat");
- const chatRef=ref(db,"chats/"+chatId);let snap=await get(chatRef);
- if(!snap.exists()){try{await set(chatRef,{members:{[me.uid]:true,[uid]:true},createdAt:Date.now()})}catch{}}
+ await ensureChatMembers(chatId,uid);
+ listenIncomingCall(chatId);
  stopMessages=onValue(ref(db,"chatMessages/"+chatId),s=>renderMessages(s),e=>$("chatError").textContent=errorText(e));
 }
 function markIncomingAsRead(entries){
@@ -686,22 +685,41 @@ $("send").onclick=sendMessage;$("messageInput").addEventListener("keydown",e=>{i
 $("messageInput").addEventListener("input",async()=>{if(!me||!friend)return;try{await update(ref(db,"status/"+me.uid),{typingTo:friend})}catch{}clearTimeout(typingTimer);typingTimer=setTimeout(clearTyping,2200)});
 
 /* WebRTC ЛОГИКА ЗВОНКОВ */
+async function ensureChatMembers(targetChatId,otherUid){
+ if(!me||!otherUid)return;
+ const chatRef=ref(db,"chats/"+targetChatId);
+ const snap=await get(chatRef);
+ if(!snap.exists()){
+  try{await set(chatRef,{members:{[me.uid]:true,[otherUid]:true},createdAt:Date.now()})}catch{}
+ }
+}
+
 function createPeerConnection(targetChatId,remoteRole){
+ seenIce=new Set();
  const peer=new RTCPeerConnection(RTC_CONFIG);
  if(localStream)localStream.getTracks().forEach(t=>peer.addTrack(t,localStream));
  peer.ontrack=e=>{
   const rv=$("remoteVideo");
   if(rv&&e.streams?.[0])rv.srcObject=e.streams[0];
  };
+ peer.oniceconnectionstatechange=()=>{
+  const el=$("callState");
+  if(el)el.textContent="ICE: "+peer.iceConnectionState;
+ };
  peer.onicecandidate=e=>{
   if(!e.candidate||!me)return;
   push(ref(db,`calls/${targetChatId}/candidates/${me.uid}`),e.candidate.toJSON()).catch(()=>{});
  };
  if(stopIceRemote){stopIceRemote();stopIceRemote=null}
- stopIceRemote=onValue(ref(db,`calls/${targetChatId}/candidates/${remoteRole}`),snap=>{
-  if(!snap.exists()||!pc)return;
-  Object.values(snap.val()).forEach(c=>{pc.addIceCandidate(new RTCIceCandidate(c)).catch(()=>{})});
+ const unsub=onChildAdded(ref(db,`calls/${targetChatId}/candidates/${remoteRole}`),snap=>{
+  const c=snap.val();
+  if(!c||!pc)return;
+  const key=c.candidate||JSON.stringify(c);
+  if(seenIce.has(key))return;
+  seenIce.add(key);
+  pc.addIceCandidate(new RTCIceCandidate(c)).catch(()=>{});
  });
+ stopIceRemote=()=>unsub();
  return peer;
 }
 
@@ -709,6 +727,7 @@ async function startCall(withVideo){
  if(!me||!friend||!chatId)return;
  if(!navigator.mediaDevices?.getUserMedia||typeof RTCPeerConnection==="undefined"){toast("WebRTC не поддерживается.");return}
  try{
+  await ensureChatMembers(chatId,friend);
   localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:withVideo});
   $("localVideo").srcObject=localStream;
   $("remoteVideo").srcObject=null;
@@ -739,7 +758,7 @@ async function startCall(withVideo){
     $("callState").textContent="В разговоре";
    }
   });
- }catch(e){cleanupCall(true);toast("Не удалось начать звонок: "+(e?.message||e))}
+ }catch(e){cleanupCall(true);toast("Не удалось начать звонок: "+errorText(e))}
 }
 
 function listenIncomingCall(targetChatId){
@@ -761,6 +780,7 @@ $("acceptCallBtn").onclick=async()=>{
  if(!pendingIncoming||!me)return;
  const inc=pendingIncoming;pendingIncoming=null;activeCallChatId=inc.chatId;
  try{
+  await ensureChatMembers(inc.chatId,inc.callerUid);
   const withVideo=inc.type==="video";
   localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:withVideo});
   $("localVideo").srcObject=localStream;
@@ -775,7 +795,7 @@ $("acceptCallBtn").onclick=async()=>{
   await pc.setLocalDescription(ans);
   await update(ref(db,"calls/"+inc.chatId),{status:"accepted",answer:{type:ans.type,sdp:ans.sdp}});
   $("callState").textContent="В разговоре";
- }catch(e){cleanupCall(true);toast("Ошибка ответа: "+(e?.message||e))}
+ }catch(e){cleanupCall(true);toast("Ошибка ответа: "+errorText(e))}
 };
 
 $("rejectCallBtn").onclick=async()=>{
@@ -799,7 +819,7 @@ $("camBtn").onclick=()=>{
 
 function cleanupCall(notifyRemote){
  const target=activeCallChatId||pendingIncoming?.chatId;
- pendingIncoming=null;activeCallChatId=null;
+ pendingIncoming=null;activeCallChatId=null;seenIce=new Set();
  if(stopIceRemote){stopIceRemote();stopIceRemote=null}
  if(pc){try{pc.close()}catch{}pc=null}
  if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}
