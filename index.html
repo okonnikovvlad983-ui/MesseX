@@ -35,7 +35,6 @@ button.danger{background:#632d50;color:#ffe1ef;padding:9px 12px;border-radius:10
 .row{display:flex;gap:8px;align-items:center}
 .row input{flex:1;min-width:0}
 
-/* Нижний таб-бар как в Telegram iOS */
 .tabs{
  position:fixed;bottom:0;left:0;right:0;z-index:10;
  background:rgba(21,12,33,.92);border-top:1px solid var(--border);
@@ -79,14 +78,12 @@ audio{width:100%;max-width:260px;height:34px;margin-top:4px;display:block}
 #voiceBtn.recording{background:#d71f43;color:#fff;animation:pulseRec 1s infinite}
 @keyframes pulseRec{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 
-/* Анимация открытия чата в стиле Telegram */
 #chat.chat-enter{animation:chatSlideIn .26s cubic-bezier(.22,1,.36,1) both}
 @keyframes chatSlideIn{
  from{opacity:0;transform:translateX(34px) scale(.985)}
  to{opacity:1;transform:translateX(0) scale(1)}
 }
 
-/* Анимированная админка */
 #adminPanel .panel{
  border-color:#a56bff;box-shadow:0 0 24px rgba(165,107,255,.16);
  animation:adminPanelGlow 3.2s ease-in-out infinite alternate
@@ -99,7 +96,6 @@ audio{width:100%;max-width:260px;height:34px;margin-top:4px;display:block}
 @keyframes adminPanelGlow{from{box-shadow:0 0 14px rgba(165,107,255,.12)}to{box-shadow:0 0 28px rgba(183,124,255,.28)}}
 @keyframes adminSheen{0%,65%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
 
-/* Сетка NFT Магазина */
 .nft-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
 .nft-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
 .nft-icon{font-size:36px}
@@ -115,12 +111,10 @@ audio{width:100%;max-width:260px;height:34px;margin-top:4px;display:block}
 .badges{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
 .badge{padding:6px 10px;border-radius:8px;font-size:11px;font-weight:900;letter-spacing:.5px}
 .badge-scam{background:#632d3b;color:#ffdce3;border:1px solid #a34a60}
-.badge-admin{background:#45266f;color:#eadbff;border:1px solid #a56bff}
 .badge-owner{background:#5a4720;color:#ffe6a3;border:1px solid #b89442}
 .profile-name{font-size:23px;font-weight:850;overflow-wrap:anywhere}
 .profile-avatar{width:76px;height:76px;border-radius:23px;font-size:27px;margin-bottom:12px}
 #toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#45266f;color:white;padding:11px 16px;border-radius:12px;z-index:20;box-shadow:0 8px 30px #0008;font-size:13px;max-width:90%;text-align:center}
-.adminMeta{min-width:0;overflow-wrap:anywhere}
 .onlineDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#39d98a;margin-right:5px}
 .offlineDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#82768f;margin-right:5px}
 .presenceText{font-size:11px;color:var(--muted);margin-top:3px}
@@ -130,7 +124,6 @@ audio{width:100%;max-width:260px;height:34px;margin-top:4px;display:block}
 .stickerChoice:active{transform:scale(.94)}
 .chatComposer{display:flex;gap:6px;align-items:center}
 #stickerToggle{width:44px;height:44px;padding:0;font-size:21px;flex-shrink:0}
-.settingsButton{font-size:13px}
 .checkRow{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12px;color:var(--muted)}
 #callOverlay{position:fixed;inset:0;z-index:30;background:rgba(10,5,18,.95);backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:center;padding:16px}
 .callCard{width:100%;max-width:460px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px}
@@ -138,14 +131,13 @@ audio{width:100%;max-width:260px;height:34px;margin-top:4px;display:block}
 .callVideos video{width:100%;aspect-ratio:4/3;background:#0b0712;border-radius:12px;object-fit:cover;border:1px solid var(--border)}
 @media(min-width:600px){main{padding:20px}#messages{height:55vh}}
 
-/* PERSONAL BLOOD THEME */
 html.personal-red-theme{ --bg:#070406;--surface:#151014;--card:#201519;--card2:#32151e;--blue:#ff3154;--blue2:#a80d2e;--text:#fff5f6;--muted:#b99ca3;--border:#692033;color-scheme:dark}
 html.personal-red-theme body{background:#070406;color:#fff5f6}
 html.personal-red-theme header{background:rgba(12,5,8,.94);border-bottom:1px solid #8e1835}
 
-/* АНИМИРОВАННАЯ ТЕМА «МЕТАЛЛ» */
 html.theme-metal{--bg:#0d1015;--surface:#181d24;--card:#212832;--card2:#2e3744;--blue:#cbd5e1;--blue2:#64748b;--text:#f1f5f9;--muted:#94a3b8;--border:#526071;color-scheme:dark}
 html.theme-metal body{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.45)),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 2px,transparent 2px 6px),#0d1015;background-size:100% 100%,140px 100%,100% 100%;animation:dyMetalGrain 9s linear infinite}
+@keyframes dyMetalGrain{0%{background-position:0 0,0 0,0 0}100%{background-position:0 0,140px 0,0 0}}
 </style>
 </head>
 <body>
@@ -205,7 +197,7 @@ NFT
 <p class="muted">Покупайте уникальные предметы за звезды</p>
 <div id="nftGrid" class="nft-grid"></div>
 </section>
-<section id="settings" class="hidden">
+<section id="settingsTab" class="hidden">
 <h2>Настройки</h2>
 <div class="panel">
 <div class="item"><div class="user"><div class="avatar">👤</div><div><b>Мой профиль</b><div class="muted">Просмотр страницы профиля</div></div></div><button class="small" id="settingsProfile">Открыть</button></div>
@@ -305,7 +297,7 @@ NFT
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import {getDatabase,ref,set,get,push,onValue,onChildAdded,update,onDisconnect,serverTimestamp,remove} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+import {getDatabase,ref,set,get,push,onValue,onChildAdded,update,onDisconnect,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
 const firebaseConfig={apiKey:"AIzaSyCYGReMmNez1O47AQG8w3hN08w4bwClSzc",authDomain:"messex-a4bf2.firebaseapp.com",databaseURL:"https://messex-a4bf2-default-rtdb.firebaseio.com",projectId:"messex-a4bf2",storageBucket:"messex-a4bf2.firebasestorage.app",messagingSenderId:"257810980528",appId:"1:257810980528:web:9ed4b09fe44e51cceb2575",measurementId:"G-4YX79JY7Z2"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),$=id=>document.getElementById(id);
@@ -317,11 +309,12 @@ const nfts=[{id:"pepe",name:"Pepe",price:100,icon:"🐸"},{id:"snoop",name:"Snoo
 
 let me=null,myProfile=null,friend=null,friendNickname="",chatId=null,profileReturn="chats",stopMessages=null,stopChats=null,stopAdminList=null,stopConnection=null,stopFriendPresence=null,stopProfilePresence=null,replyTarget=null,toastTimer=null,typingTimer=null,isOwner=false;
 let recorder=null,recordChunks=[],recordTimer=null,recordSec=0,stopCallSignal=null,stopIceRemote=null,pendingIncoming=null,micMuted=false,camOff=false,seenIce=new Set();
+let pc=null,localStream=null;
 const presenceStops=new Map(),usersCache=new Map(),reactionSet=["❤️","😂","🔥","👍","😮","👏"];
 
 function show(id){$(id)?.classList.remove("hidden")}
 function hide(id){$(id)?.classList.add("hidden")}
-function clean(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&","<":"&lt;",">":"&gt;",'"':""","'":"'"}[c]))}
+function clean(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function initials(name){return (name||"D").slice(0,1).toUpperCase()}
 function normalizeUsername(v){return String(v||"").trim().replace(/^@/,"").toLowerCase()}
 function isValidUsername(u){return /^[a-z0-9_]{3,24}$/.test(u)}
@@ -329,7 +322,7 @@ function errorText(e){console.error(e);return e?.code==="PERMISSION_DENIED"?"Fir
 function empty(t){return `<div class="empty">${clean(t)}</div>`}
 function toast(t){$("toast").textContent=t;show("toast");clearTimeout(toastTimer);toastTimer=setTimeout(()=>hide("toast"),2400)}
 
-const DY_THEMES={default:{label:"Dydap",cls:"",adminOnly:false},metal:{label:"⚙️ Металл",cls:"theme-metal",adminOnly:true},blood:{label:"🩸 Кровь",cls:"personal-red-theme",ownerOnly:true}};
+const DY_THEMES={default:{label:"Dydap",cls:"",ownerOnly:false},metal:{label:"⚙️ Металл",cls:"theme-metal",ownerOnly:false},blood:{label:"🩸 Кровь",cls:"personal-red-theme",ownerOnly:true}};
 function dyThemeKey(){return "dydap_theme_"+(me?.uid||"guest")}
 function dyLoadTheme(){try{return localStorage.getItem(dyThemeKey())||""}catch{return""}}
 function dySaveTheme(name){try{localStorage.setItem(dyThemeKey(),name)}catch{}}
@@ -394,7 +387,7 @@ function stopAll(){
  [stopMessages,stopChats,stopAdminList].forEach(fn=>{if(fn)fn()});
  stopMessages=stopChats=stopAdminList=null;stopPresenceListeners();clearTimeout(typingTimer);stopRecording(false);cleanupCall(false);
 }
-function hideMainSections(){["chatsTab","searchTab","nftTab","profile","chat","adminPanel","settings","profileEditor"].forEach(hide)}
+function hideMainSections(){["chatsTab","searchTab","nftTab","profile","chat","adminPanel","settingsTab","profileEditor"].forEach(hide)}
 async function setOffline(){if(!me)return;try{await update(ref(db,"status/"+me.uid),{state:"offline",lastChanged:Date.now(),typingTo:null})}catch{}}
 function setupPresence(){
  if(!me)return;const statusRef=ref(db,"status/"+me.uid);
@@ -442,14 +435,15 @@ onAuthStateChanged(auth,async user=>{
   const profileRef=ref(db,"users/"+me.uid);let snap=await get(profileRef);
   if(!snap.exists()){
    const nick=(pendingAuthConfig.nickname||user.email?.split("@")[0]||"User").slice(0,40),uname=pendingAuthConfig.username||"";
-   const data={uid:me.uid,nickname:nick,username:uname,createdAt:Date.now()};
+   const data={uid:me.uid,nickname:nick,createdAt:Date.now()};
+   if(uname)data.username=uname;
    await set(profileRef,data);
-   if(uname){try{await claimUsername(uname,me.uid)}catch{data.username="";await set(profileRef,data)}}
+   if(uname){try{await claimUsername(uname,me.uid)}catch{delete data.username;await set(profileRef,data)}}
    snap=await get(profileRef);
   }
   myProfile=snap.val();usersCache.set(me.uid,myProfile);syncMyHeader();
   upsertSavedAccount({uid:me.uid,email:user.email||"",nickname:myProfile.nickname,username:myProfile.username||"",avatar:myProfile.avatar||"",...(pendingAuthConfig.pw?{password:pendingAuthConfig.pw}:{})});
-  pendingAuthConfig={};$("status").textContent="● В сети";show("messenger");hide("auth");setupPresence();loadChats();listenWallet();initAdminPanel();renderNftShop();
+  pendingAuthConfig={};$("status").textContent="● В сети";show("messenger");hide("auth");switchTab("chats");setupPresence();loadChats();listenWallet();initAdminPanel();renderNftShop();renderSavedAccounts();
  }catch(e){$("authError").textContent=errorText(e)}
 });
 
@@ -486,9 +480,7 @@ function switchTab(tab){
  hideMainSections();document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
  show(tab+"Tab");if(stopMessages){stopMessages();stopMessages=null}
 }
-function hideMainSections(){["chatsTab","searchTab","nftTab","profile","chat","adminPanel","settings","profileEditor"].forEach(hide)}
 $("settingsProfile").onclick=()=>openProfile(me.uid,$("myName").textContent,"settings");
-$("openFriendProfile").onclick=()=>openProfile(friend,friendNickname,"chat");
 $("peerProfileTrigger").onclick=()=>openProfile(friend,friendNickname,"chat");
 $("profileBack").onclick=()=>{hide("profile");if(profileReturn==="chat")show("chat");else if(profileReturn==="adminPanel")show("adminPanel");else show(profileReturn+"Tab")};
 $("profileEditorOpen").onclick=()=>{hideMainSections();$("newNickname").value=myProfile?.nickname||"";$("newUsername").value=myProfile?.username||"";syncMyHeader();show("profileEditor")};
@@ -500,7 +492,7 @@ async function openProfile(uid,nickname,backTo="chats"){
  if(stopProfilePresence){stopProfilePresence();stopProfilePresence=null}
  if(uid!==me.uid)stopProfilePresence=listenPresence(uid,"profilePresence");
  try{
-  const [u,adminSnap,scamSnap]=await Promise.all([getUserCached(uid,true),get(ref(db,"admins/"+uid)),get(ref(db,"scamLabels/"+uid))]);
+  const [u,,scamSnap]=await Promise.all([getUserCached(uid,true),get(ref(db,"admins/"+uid)),get(ref(db,"scamLabels/"+uid))]);
   if(!u)throw new Error("Пользователь не найден");
   $("profileName").textContent=u.nickname||nickname||"User";$("profileUsername").textContent=u.username?"@"+u.username:"";renderAvatar($("profileAvatar"),u,u.nickname||nickname);
   $("profileInfo").textContent="В Dydap с "+new Date(u.createdAt||Date.now()).toLocaleDateString("ru-RU");
@@ -529,7 +521,6 @@ function renderCoinAudio(hz=660,type="sine"){
   osc.start();osc.stop(ctx.currentTime+0.25);
  }catch{}
 }
-
 function renderAudioRing(){
  try{
   const ctx=new(window.AudioContext||window.webkitAudioContext)();
@@ -542,7 +533,6 @@ function renderAudioRing(){
   }
  }catch{}
 }
-
 function renderAudioHangup(){
  try{
   const ctx=new(window.AudioContext||window.webkitAudioContext)();
@@ -695,7 +685,6 @@ async function sendMessage(){const m=$("messageInput").value.trim();if(!m||!frie
 $("send").onclick=sendMessage;$("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage()});
 $("messageInput").addEventListener("input",async()=>{if(!me||!friend)return;try{await update(ref(db,"status/"+me.uid),{typingTo:friend})}catch{}clearTimeout(typingTimer);typingTimer=setTimeout(clearTyping,2200)});
 
-/* WebRTC */
 async function ensureChatMembers(targetChatId,otherUid){
  if(!me||!otherUid)return;const chatRef=ref(db,"chats/"+targetChatId);const snap=await get(chatRef);
  if(!snap.exists())try{await set(chatRef,{members:{[me.uid]:true,[otherUid]:true},createdAt:Date.now(),updatedAt:Date.now()})}catch{}
@@ -755,7 +744,7 @@ $("rejectCallBtn").onclick=async()=>{(pendingIncoming?.chatId)&&update(ref(db,"c
 $("hangupBtn").onclick=()=>cleanupCall(true);
 $("muteBtn").onclick=()=>{if(!localStream)return;micMuted=!micMuted;localStream.getAudioTracks().forEach(t=>t.enabled=!micMuted);$("muteBtn").textContent=micMuted?"🔇 Выкл":"🎙 Микрофон"};
 $("camBtn").onclick=()=>{if(!localStream)return;camOff=!camOff;localStream.getVideoTracks().forEach(t=>t.enabled=!camOff);$("camBtn").textContent=camOff?"📷 Выкл":"📷 Камера"};
-function cleanupCall(notifyRemote){
+function cleanupCall(){
  renderAudioHangup();pendingIncoming=null;seenIce=new Set();
  if(stopIceRemote){stopIceRemote();stopIceRemote=null}
  if(pc){try{pc.close()}catch{}pc=null}
@@ -765,10 +754,10 @@ function cleanupCall(notifyRemote){
 $("audioCallBtn").onclick=()=>startCall(false);
 $("videoCallBtn").onclick=()=>startCall(true);
 
-/* Admin ONLY */
 function initAdminPanel(){
  isOwner=me.uid===OWNER_UID;
  if(!isOwner){hide("adminEntry");hide("adminPanel");return}
+ $("adminRole").textContent="Владелец подтверждён";
  show("adminEntry");show("ownerControls");
 }
 $("adminOpen").onclick=()=>{if(!isOwner)return;hideMainSections();show("adminPanel")};
