@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#090507">
-<title>Dydap 4.7</title>
+<title>Dydap 4.8</title>
 <style>
 *{box-sizing:border-box}
 :root{
@@ -15,7 +15,7 @@
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 button,input{font:inherit}
 button{border:0;cursor:pointer}
-#app{max-width:650px;min-height:100vh;margin:auto;padding-bottom:25px;position:relative;z-index:1}
+#app{max-width:650px;min-height:100vh;margin:auto;padding-bottom:80px;position:relative;z-index:1}
 header{position:sticky;top:0;z-index:5;padding:15px 18px;background:rgba(27,16,41,.96);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;backdrop-filter:blur(15px)}
 .logo{font-size:25px;font-weight:900;letter-spacing:-1px;color:#c49aff}
 .logo span{color:white}
@@ -34,9 +34,21 @@ button.danger{background:#632d50;color:#ffe1ef;padding:9px 12px;border-radius:10
 .hidden{display:none!important}
 .row{display:flex;gap:8px;align-items:center}
 .row input{flex:1;min-width:0}
-.tabs{display:flex;gap:7px;margin:15px 0;padding:5px;background:var(--surface);border:1px solid var(--border);border-radius:13px}
-.tabs button{flex:1;background:transparent;color:var(--muted);padding:10px 5px;border-radius:9px;font-size:12px;font-weight:700}
-.tabs button.active{background:var(--blue2);color:white}
+
+/* Нижний таб-бар как в Telegram iOS */
+.tabs{
+ position:fixed;bottom:0;left:0;right:0;z-index:10;
+ background:rgba(21,12,33,.92);border-top:1px solid var(--border);
+ display:flex;justify-content:space-around;padding:8px 0;backdrop-filter:blur(16px)
+}
+.tabs button{
+ flex:1;background:transparent;color:var(--muted);padding:8px 4px;
+ border-radius:10px;font-size:11px;font-weight:650;display:flex;
+ flex-direction:column;align-items:center;gap:3px;transition:color .2s ease
+}
+.tabs button svg{width:22px;height:22px;fill:currentColor}
+.tabs button.active{color:#b77cff}
+
 .item{padding:10px 11px;background:var(--surface);border:1px solid var(--border);border-radius:13px;margin:7px 0;display:flex;align-items:center;justify-content:space-between;gap:9px;position:relative;overflow:hidden;transition:transform .16s ease,border-color .16s ease}
 .item.clickable{cursor:pointer}
 .item.clickable:hover{border-color:var(--blue);transform:translateY(-1px)}
@@ -74,26 +86,23 @@ audio{width:100%;max-width:260px;height:34px;margin-top:4px;display:block}
  to{opacity:1;transform:translateX(0) scale(1)}
 }
 
-/* Анимированная админ-панель */
+/* Анимированная админка */
 #adminPanel .panel{
- border-color:#a56bff;
- box-shadow:0 0 24px rgba(165,107,255,.16);
- animation:adminPanelGlow 3.2s ease-in-out infinite alternate;
+ border-color:#a56bff;box-shadow:0 0 24px rgba(165,107,255,.16);
+ animation:adminPanelGlow 3.2s ease-in-out infinite alternate
 }
 #adminPanel .panel::before{
  content:"";position:absolute;inset:0;pointer-events:none;
  background:linear-gradient(110deg,transparent 25%,rgba(220,192,255,.14) 50%,transparent 75%);
- transform:translateX(-130%);
- animation:adminSheen 4.4s ease-in-out infinite;
+ transform:translateX(-130%);animation:adminSheen 4.4s ease-in-out infinite
 }
-@keyframes adminPanelGlow{
- from{box-shadow:0 0 14px rgba(165,107,255,.12)}
- to{box-shadow:0 0 28px rgba(183,124,255,.28)}
-}
-@keyframes adminSheen{
- 0%,65%{transform:translateX(-130%)}
- 100%{transform:translateX(130%)}
-}
+@keyframes adminPanelGlow{from{box-shadow:0 0 14px rgba(165,107,255,.12)}to{box-shadow:0 0 28px rgba(183,124,255,.28)}}
+@keyframes adminSheen{0%,65%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+
+/* Сетка NFT Магазина */
+.nft-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+.nft-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.nft-icon{font-size:36px}
 
 #chat .panel{margin-top:5px}
 #auth .panel{margin-top:35px}
@@ -110,7 +119,7 @@ audio{width:100%;max-width:260px;height:34px;margin-top:4px;display:block}
 .badge-owner{background:#5a4720;color:#ffe6a3;border:1px solid #b89442}
 .profile-name{font-size:23px;font-weight:850;overflow-wrap:anywhere}
 .profile-avatar{width:76px;height:76px;border-radius:23px;font-size:27px;margin-bottom:12px}
-#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#45266f;color:white;padding:11px 16px;border-radius:12px;z-index:20;box-shadow:0 8px 30px #0008;font-size:13px;max-width:90%;text-align:center}
+#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#45266f;color:white;padding:11px 16px;border-radius:12px;z-index:20;box-shadow:0 8px 30px #0008;font-size:13px;max-width:90%;text-align:center}
 .adminMeta{min-width:0;overflow-wrap:anywhere}
 .onlineDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#39d98a;margin-right:5px}
 .offlineDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#82768f;margin-right:5px}
@@ -129,100 +138,28 @@ audio{width:100%;max-width:260px;height:34px;margin-top:4px;display:block}
 .callVideos video{width:100%;aspect-ratio:4/3;background:#0b0712;border-radius:12px;object-fit:cover;border:1px solid var(--border)}
 @media(min-width:600px){main{padding:20px}#messages{height:55vh}}
 
-/* PERSONAL BLOOD THEME — ONLY OWNER */
-html.personal-red-theme{
- --bg:#070406;--surface:#151014;--card:#201519;--card2:#32151e;
- --blue:#ff3154;--blue2:#a80d2e;--text:#fff5f6;--muted:#b99ca3;--border:#692033;
- color-scheme:dark;
-}
+/* PERSONAL BLOOD THEME */
+html.personal-red-theme{ --bg:#070406;--surface:#151014;--card:#201519;--card2:#32151e;--blue:#ff3154;--blue2:#a80d2e;--text:#fff5f6;--muted:#b99ca3;--border:#692033;color-scheme:dark}
 html.personal-red-theme body{background:#070406;color:#fff5f6}
-html.personal-red-theme body::before{
- content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.45;
- background:linear-gradient(180deg,transparent 0%,rgba(255,0,45,.12) 48%,transparent 100%),repeating-linear-gradient(90deg,transparent 0 12%,rgba(255,0,45,.035) 12.2%,transparent 12.5% 24%);
- animation:bloodGlow 5s ease-in-out infinite alternate;
-}
-@keyframes bloodGlow{from{opacity:.22}to{opacity:.55}}
-html.personal-red-theme header{background:rgba(12,5,8,.94);border-bottom:1px solid #8e1835;box-shadow:0 4px 22px #ff00351c}
-html.personal-red-theme .logo{color:#ff3154;text-shadow:0 0 12px #ff1744}
-html.personal-red-theme .logo span{color:#fff}
-html.personal-red-theme .panel,html.personal-red-theme .item,html.personal-red-theme .tabs,html.personal-red-theme .empty{background:linear-gradient(145deg,#191014,#100b0e);border-color:#59202d;box-shadow:0 0 10px #ff17440c,inset 0 0 12px #ff174408}
-html.personal-red-theme input{background:#100a0d;border-color:#59202d;color:#fff}
-html.personal-red-theme input:focus{border-color:#ff3154;box-shadow:0 0 10px #ff174455}
-html.personal-red-theme button.primary{background:linear-gradient(135deg,#e6294d,#760c27);color:#fff;box-shadow:0 0 12px #ff17443b,inset 0 1px 0 #ff9aaa40}
-html.personal-red-theme button.secondary{background:linear-gradient(135deg,#38131e,#1b0c11);color:#ffe9ed;border:1px solid #762338}
-html.personal-red-theme button.small{background:#39121e;color:#ffe5e9;border:1px solid #81243b}
-html.personal-red-theme button.danger{background:#581323;color:#ffe2e7;border:1px solid #a52b46}
-html.personal-red-theme .tabs button.active{background:linear-gradient(135deg,#e6294d,#810e2b);box-shadow:0 0 12px #ff174455}
-html.personal-red-theme .avatar{background:linear-gradient(135deg,#f52b50,#650c25);box-shadow:0 0 12px #ff174433}
-html.personal-red-theme .msg{background:#1b1115;border-color:#642033;color:#fff0f2}
-html.personal-red-theme .msg.mine{background:linear-gradient(135deg,#75172f,#3c0d1b);border-color:#d02a4d;box-shadow:0 0 12px #ff174426}
-html.personal-red-theme .msg small,html.personal-red-theme .msgStatus{color:#ffb4c1}
-html.personal-red-theme .msg .replyQuote{background:#10090d;border-left-color:#ff3154;color:#ffdce2}
-html.personal-red-theme .msgActions button,html.personal-red-theme .reaction{background:#32131d;border-color:#713044;color:#ffe8ec}
-html.personal-red-theme .reaction.active{background:#d71f43;border-color:#ff6680;color:white}
-html.personal-red-theme #replyBar{background:#241017;border-color:#a52240}
-html.personal-red-theme #replyBar .replyText{color:#ffdce2}
-html.personal-red-theme #stickerPanel{border-color:#762338;background:#130b0f}
-html.personal-red-theme .stickerChoice{background:#32131d}
-html.personal-red-theme .badge-admin{background:#431322;color:#ffc5d0;border-color:#c12b4d}
-html.personal-red-theme #toast{background:#77142d;border:1px solid #ed3155;box-shadow:0 0 20px #ff174455}
-html.personal-red-theme .onlineDot{box-shadow:0 0 8px #39d98a}
-html.personal-red-theme h2{color:#fff0f3}
-html.personal-red-theme .profile-avatar{border:2px solid #e52b50}
-html.personal-red-theme ::selection{background:#b7193b;color:white}
+html.personal-red-theme header{background:rgba(12,5,8,.94);border-bottom:1px solid #8e1835}
 
-/* АНИМИРОВАННАЯ ТЕМА «МЕТАЛЛ» — ТОЛЬКО ДЛЯ АДМИНОВ И OWNER */
-html.theme-metal{
- --bg:#0d1015;--surface:#181d24;--card:#212832;--card2:#2e3744;
- --blue:#cbd5e1;--blue2:#64748b;--text:#f1f5f9;--muted:#94a3b8;--border:#526071;
- color-scheme:dark;
-}
-html.theme-metal body{
- background:
-  linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.45)),
-  repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 2px,transparent 2px 6px),
-  #0d1015;
- background-size:100% 100%,140px 100%,100% 100%;
- animation:dyMetalGrain 9s linear infinite;
-}
-html.theme-metal body::before{
- content:"";position:fixed;inset:-40%;pointer-events:none;z-index:0;
- background:linear-gradient(115deg,transparent 38%,rgba(226,232,240,.14) 50%,transparent 62%);
- animation:dyMetalSweep 6.5s ease-in-out infinite;
-}
-html.theme-metal .panel::after,html.theme-metal .item::after{
- content:"";position:absolute;inset:0;pointer-events:none;
- background:linear-gradient(105deg,transparent 25%,rgba(255,255,255,.11) 50%,transparent 75%);
- transform:translateX(-140%);
- animation:dyMetalSheen 5.5s ease-in-out infinite;
-}
-html.theme-metal .panel,html.theme-metal .item,html.theme-metal .tabs,html.theme-metal .empty{
- background:linear-gradient(155deg,#262f3b,#141920);
- border-color:#64748b;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 22px rgba(0,0,0,.42);
- animation:dyMetalPulse 4.5s ease-in-out infinite alternate;
-}
-html.theme-metal button.primary{background:linear-gradient(180deg,#e2e8f0,#64748b);color:#0c1015;font-weight:850}
-html.theme-metal .tabs button.active{background:linear-gradient(180deg,#e2e8f0,#64748b);color:#0c1015}
-html.theme-metal .avatar{background:linear-gradient(135deg,#cbd5e1,#475569);color:#0c1015}
-html.theme-metal .msg.mine{background:linear-gradient(135deg,#475569,#27303d);border-color:#94a3b8}
-@keyframes dyMetalGrain{0%{background-position:0 0,0 0,0 0}100%{background-position:0 0,140px 0,0 0}}
-@keyframes dyMetalSweep{0%{transform:translateX(-35%) translateY(-8%)}50%{transform:translateX(35%) translateY(8%)}100%{transform:translateX(-35%) translateY(-8%)}}
-@keyframes dyMetalSheen{0%,68%{transform:translateX(-140%)}100%{transform:translateX(140%)}}
-@keyframes dyMetalPulse{from{border-color:#526071}to{border-color:#94a3b8}}
+/* АНИМИРОВАННАЯ ТЕМА «МЕТАЛЛ» */
+html.theme-metal{--bg:#0d1015;--surface:#181d24;--card:#212832;--card2:#2e3744;--blue:#cbd5e1;--blue2:#64748b;--text:#f1f5f9;--muted:#94a3b8;--border:#526071;color-scheme:dark}
+html.theme-metal body{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.45)),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 2px,transparent 2px 6px),#0d1015;background-size:100% 100%,140px 100%,100% 100%;animation:dyMetalGrain 9s linear infinite}
 </style>
 </head>
 <body>
 <div id="app">
-<header><div class="logo">Dydap<span>.</span></div><div id="status" class="muted">Не авторизован</div></header>
+<header><div class="logo">Dydap<span>.</span><sub style="font-size:10px;vertical-align:super;color:#a897bb">4.8</sub></div><div id="status" class="muted">Не авторизован</div></header>
 <main>
 <section id="auth"><div class="panel">
-<h2>Добро пожаловать в Dydap</h2><p class="muted">Твои сообщения и быстрый поиск людей без заявок.</p>
+<h2>Добро пожаловать в Dydap</h2>
+<p class="muted">Голосовые вызовы, NFT-маркет и мгновенный поиск без заявок в друзья.</p>
 <input id="email" type="email" placeholder="Электронная почта">
 <input id="password" type="password" placeholder="Пароль">
 <input id="nickname" placeholder="Твой никнейм">
 <input id="username" placeholder="Username (a-z, 0-9, _, 3–24)">
-<label class="checkRow"><input id="rememberAccount" type="checkbox"> Запомнить пароль для быстрого переключения аккаунтов</label>
+<label class="checkRow"><input id="rememberAccount" type="checkbox"> Запомнить пароль</label>
 <button class="primary" id="register" style="width:100%;margin-top:8px">Создать аккаунт</button>
 <button class="secondary" id="login" style="width:100%;margin-top:8px">Войти в аккаунт</button>
 <p id="authError" class="muted"></p></div></section>
@@ -231,19 +168,50 @@ html.theme-metal .msg.mine{background:linear-gradient(135deg,#475569,#27303d);bo
 <div class="panel"><div class="row">
 <div class="avatar" id="myAvatar">D</div>
 <div style="flex:1;min-width:0"><b id="myName">Пользователь</b><div class="muted" id="myUsername">@user</div></div>
-<button class="secondary settingsButton" id="settingsOpen">⚙️ Настройки</button>
+<button class="small" id="balanceBtn" style="background:#49266e;color:#ffd700">⭐ <span id="myStars">0</span></button>
 </div></div>
 
+<div class="tabs" id="mainTabs">
+<button class="active" data-tab="chats">
+<svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+Чаты
+</button>
+<button data-tab="search">
+<svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+Поиск
+</button>
+<button data-tab="nft">
+<svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+NFT
+</button>
+<button data-tab="settings">
+<svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.07.47.12.61l2.03 1.58c-.04.3-.06.65-.06.94s.02.64.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.03-1.58zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z"/></svg>
+Настройки
+</button>
+</div>
+
+<section id="chatsTab">
+<h2>Диалоги</h2>
+<div id="chatsList" class="muted">Загрузка...</div>
+<div id="adminEntry" class="hidden" style="margin-top:15px"><button class="primary" id="adminOpen" style="width:100%">👑 Панель владельца</button></div>
+</section>
+<section id="searchTab" class="hidden">
+<h2>Поиск людей</h2>
+<input id="searchInput" placeholder="Введи никнейм или @username">
+<div id="searchResults"></div>
+</section>
+<section id="nftTab" class="hidden">
+<h2>NFT Маркет</h2>
+<p class="muted">Покупайте уникальные предметы за звезды</p>
+<div id="nftGrid" class="nft-grid"></div>
+</section>
 <section id="settings" class="hidden">
-<div class="row"><button class="secondary" id="settingsBack">← Назад</button><h2 style="flex:1">Настройки</h2></div>
+<h2>Настройки</h2>
 <div class="panel">
 <div class="item"><div class="user"><div class="avatar">👤</div><div><b>Мой профиль</b><div class="muted">Просмотр страницы профиля</div></div></div><button class="small" id="settingsProfile">Открыть</button></div>
 <div class="item"><div class="user"><div class="avatar">✏️</div><div><b>Редактор профиля</b><div class="muted">Никнейм, @username и аватарка</div></div></div><button class="primary" id="profileEditorOpen">Редактор профиля</button></div>
-<div style="margin-top:12px">
-<div class="muted" style="margin-bottom:6px">Тема оформления</div>
-<div class="row" id="themeSwitcher" style="flex-wrap:wrap"></div>
-</div>
-<div class="item" style="margin-top:12px"><div class="user"><div class="avatar">🚪</div><div><b>Выйти из аккаунта</b><div class="muted">Завершить текущий сеанс</div></div></div><button class="danger" id="settingsLogout">Выйти</button></div>
+<div style="margin-top:12px"><div class="muted" style="margin-bottom:6px">Тема оформления</div><div class="row" id="themeSwitcher" style="flex-wrap:wrap"></div></div>
+<div class="item" style="margin-top:12px"><div class="user"><div class="avatar">🚪</div><div><b>Выйти из аккаунта</b><div class="muted">Завершить сеанс</div></div></div><button class="danger" id="settingsLogout">Выйти</button></div>
 </div>
 <h2>Аккаунты</h2>
 <div class="panel">
@@ -259,27 +227,11 @@ html.theme-metal .msg.mine{background:linear-gradient(135deg,#475569,#27303d);bo
 <div class="avatar profile-avatar" id="editorAvatar" style="margin-bottom:0">?</div>
 <div><b id="editorCurrentNick">Пользователь</b><div class="muted" id="editorCurrentUser">@user</div></div>
 </div>
-<div style="margin-top:10px">
-<div class="muted">Никнейм (1–40 символов)</div>
-<div class="row"><input id="newNickname" maxlength="40" placeholder="Новый никнейм"><button class="small" id="saveNickname">Сохранить</button></div>
-</div>
-<div style="margin-top:12px">
-<div class="muted">@username (3–24 символа: a-z, 0-9, _)</div>
-<div class="row"><input id="newUsername" maxlength="24" placeholder="new_username"><button class="small" id="saveUsername">Сохранить</button></div>
-</div>
-<div style="margin-top:12px">
-<div class="muted">Аватарка (сжимается автоматически)</div>
-<div class="row"><input id="avatarInput" type="file" accept="image/*"><button class="danger" id="removeAvatar">Удалить</button></div>
-</div>
+<div style="margin-top:10px"><div class="muted">Никнейм (1–40 символов)</div><div class="row"><input id="newNickname" maxlength="40"><button class="small" id="saveNickname">Сохранить</button></div></div>
+<div style="margin-top:12px"><div class="muted">Username (3–24 символа: a-z, 0-9, _)</div><div class="row"><input id="newUsername" maxlength="24"><button class="small" id="saveUsername">Сохранить</button></div></div>
+<div style="margin-top:12px"><div class="muted">Аватарка</div><div class="row"><input id="avatarInput" type="file" accept="image/*"><button class="danger" id="removeAvatar">Удалить</button></div></div>
 </div>
 </section>
-
-<div id="adminEntry" class="hidden" style="margin:10px 0"><button class="primary" id="adminOpen" style="width:100%">👑 Админ-панель</button></div>
-<div class="tabs" id="mainTabs">
-<button class="active" data-tab="chats">Чаты</button><button data-tab="search">Поиск</button>
-</div>
-<section id="chatsTab"><h2>Диалоги</h2><div id="chatsList" class="muted">Загрузка...</div></section>
-<section id="searchTab" class="hidden"><h2>Поиск людей</h2><input id="searchInput" placeholder="Введи никнейм или @username — нажми, чтобы написать"><div id="searchResults"></div></section>
 
 <section id="profile" class="hidden">
 <div class="row"><button class="secondary" id="profileBack">← Назад</button><span class="muted">Профиль пользователя</span></div>
@@ -291,27 +243,26 @@ html.theme-metal .msg.mine{background:linear-gradient(135deg,#475569,#27303d);bo
 <div class="presenceText" id="profilePresence"></div>
 <div class="badges" id="profileBadges"></div>
 <div class="muted" id="profileInfo"></div>
-<div id="profileActions" style="margin-top:15px;display:flex;flex-direction:column;gap:8px"></div>
+<div id="ownerControlsProfile" style="margin-top:15px"></div>
 </div>
 </section>
 
 <section id="chat" class="hidden">
 <div class="panel"><div id="chatTitle">
 <button class="secondary" id="back">←</button>
-<div class="chatPeerTrigger" id="peerProfileTrigger" title="Открыть профиль">
+<div class="chatPeerTrigger" id="peerProfileTrigger">
 <div class="avatar" id="friendAvatar">?</div>
 <div style="flex:1;min-width:0"><b id="friendName">Чат</b><div class="presenceText" id="friendPresence">Статус неизвестен</div></div>
 </div>
 <button class="small" id="audioCallBtn" title="Аудиозвонок">📞</button>
 <button class="small" id="videoCallBtn" title="Видеозвонок">📹</button>
-<button class="small" id="openFriendProfile">Профиль</button>
 </div></div>
 <div id="messages"></div><p id="chatError"></p>
 <div id="replyBar" class="hidden"><div class="replyText" id="replyPreview"></div><button class="secondary" id="cancelReply">✕</button></div>
 <div id="stickerPanel" class="hidden"></div>
 <div class="chatComposer">
 <button class="secondary" id="stickerToggle">😊</button>
-<button class="secondary" id="voiceBtn" title="Записать голосовое">🎤</button>
+<button class="secondary" id="voiceBtn">🎤</button>
 <input id="messageInput" placeholder="Сообщение..." maxlength="2000">
 <button class="primary" id="send">➤</button>
 </div>
@@ -319,21 +270,18 @@ html.theme-metal .msg.mine{background:linear-gradient(135deg,#475569,#27303d);bo
 </section>
 
 <section id="adminPanel" class="hidden">
-<div class="row"><h2 style="flex:1">👑 Админ-панель</h2><button class="secondary" id="adminClose">Закрыть</button></div>
+<div class="row"><h2 style="flex:1">👑 Панель владельца</h2><button class="secondary" id="adminClose">Закрыть</button></div>
 <div class="panel">
 <div id="adminRole" class="muted">Проверка прав...</div>
 <div id="ownerControls" class="hidden">
-<h2>Назначить администратора</h2>
-<input id="newAdminUid" placeholder="UID пользователя">
-<button class="primary" id="addAdmin" style="width:100%">Назначить администратором</button>
-<h2>Метка OWNER</h2>
-<button class="secondary" id="toggleOwnerBadge" style="width:100%">Скрыть метку OWNER</button>
-<p class="muted">Скрытие метки не меняет права владельца.</p>
+<h2>Выдать звезды</h2>
+<input id="grantUid" placeholder="UID получателя">
+<input id="grantAmount" type="number" placeholder="Количество звезд">
+<button class="primary" id="grantStarsBtn" style="width:100%">Выдать звезды</button>
 </div>
 <h2>Поиск пользователей</h2>
-<input id="adminSearch" placeholder="Введи UID, никнейм или @username">
+<input id="adminSearch" placeholder="Введи UID или ник">
 <div id="adminSearchResults"></div>
-<h2>Администраторы</h2><div id="adminList"></div>
 </div>
 </section>
 </section>
@@ -341,18 +289,9 @@ html.theme-metal .msg.mine{background:linear-gradient(135deg,#475569,#27303d);bo
 
 <div id="callOverlay" class="hidden">
 <div class="callCard">
-<div class="row" style="justify-content:space-between">
-<b id="callTitle">Звонок</b>
-<span id="callState" class="muted">Соединение...</span>
-</div>
-<div class="callVideos">
-<video id="remoteVideo" autoplay playsinline></video>
-<video id="localVideo" autoplay playsinline muted></video>
-</div>
-<div class="row" id="incomingCallActions" style="justify-content:center">
-<button class="primary" id="acceptCallBtn">Принять</button>
-<button class="danger" id="rejectCallBtn">Отклонить</button>
-</div>
+<div class="row" style="justify-content:space-between"><b id="callTitle">Звонок</b><span id="callState" class="muted">Соединение...</span></div>
+<div class="callVideos"><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay playsinline muted></video></div>
+<div class="row" id="incomingCallActions" style="justify-content:center"><button class="primary" id="acceptCallBtn">Принять</button><button class="danger" id="rejectCallBtn">Отклонить</button></div>
 <div class="row" id="activeCallActions" style="justify-content:center">
 <button class="secondary" id="muteBtn">🎙 Микрофон</button>
 <button class="secondary" id="camBtn">📷 Камера</button>
@@ -368,65 +307,42 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {getDatabase,ref,set,get,push,onValue,onChildAdded,update,onDisconnect,serverTimestamp,remove} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
-const firebaseConfig={
- apiKey:"AIzaSyCYGReMmNez1O47AQG8w3hN08w4bwClSzc",
- authDomain:"messex-a4bf2.firebaseapp.com",
- databaseURL:"https://messex-a4bf2-default-rtdb.firebaseio.com",
- projectId:"messex-a4bf2",
- storageBucket:"messex-a4bf2.firebasestorage.app",
- messagingSenderId:"257810980528",
- appId:"1:257810980528:web:9ed4b09fe44e51cceb2575",
- measurementId:"G-4YX79JY7Z2"
-};
+const firebaseConfig={apiKey:"AIzaSyCYGReMmNez1O47AQG8w3hN08w4bwClSzc",authDomain:"messex-a4bf2.firebaseapp.com",databaseURL:"https://messex-a4bf2-default-rtdb.firebaseio.com",projectId:"messex-a4bf2",storageBucket:"messex-a4bf2.firebasestorage.app",messagingSenderId:"257810980528",appId:"1:257810980528:web:9ed4b09fe44e51cceb2575",measurementId:"G-4YX79JY7Z2"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),$=id=>document.getElementById(id);
 const OWNER_UID="ii7QAccG7VdStwHzzNMkiAo1qVn2";
 const ACCOUNTS_KEY="dydap_saved_accounts_v1";
 const RTC_CONFIG={iceServers:[{urls:"stun:stun.l.google.com:19302"}]};
-
 const stickers=["😀","😂","🥹","😍","😎","😭","🤔","🥳","❤️","💜","🔥","👍","👑","✨","🐱","🐸","🌸","🍕","💯","🎉","⭐","🫶","🙌","😴"];
-let me=null,myProfile=null,friend=null,friendNickname="",chatId=null,profileReturn="chats",stopMessages=null,stopChats=null,stopAdminList=null,stopConnection=null,stopFriendPresence=null,stopProfilePresence=null,pendingProfile=null,replyTarget=null,toastTimer=null,typingTimer=null,isOwner=false,isAdmin=false;
-let recorder=null,recordChunks=[],recordTimer=null,recordSec=0;
-const presenceStops=new Map(),usersCache=new Map(),reactionSet=["❤️","😂","🔥","👍","😮","👏"];
+const nfts=[{id:"pepe",name:"Pepe",price:100,icon:"🐸"},{id:"snoop",name:"Snoop Dogg",price:250,icon:"😎"},{id:"ice",name:"Мороженко",price:50,icon:"🍦"},{id:"pen",name:"Карандаш",price:30,icon:"✏️"},{id:"crown",name:"Корона",price:500,icon:"👑"}];
 
-/* WebRTC звонки */
-let pc=null,localStream=null,activeCallChatId=null,stopCallSignal=null,stopIceRemote=null,pendingIncoming=null,micMuted=false,camOff=false,seenIce=new Set();
+let me=null,myProfile=null,friend=null,friendNickname="",chatId=null,profileReturn="chats",stopMessages=null,stopChats=null,stopAdminList=null,stopConnection=null,stopFriendPresence=null,stopProfilePresence=null,replyTarget=null,toastTimer=null,typingTimer=null,isOwner=false;
+let recorder=null,recordChunks=[],recordTimer=null,recordSec=0,stopCallSignal=null,stopIceRemote=null,pendingIncoming=null,micMuted=false,camOff=false,seenIce=new Set();
+const presenceStops=new Map(),usersCache=new Map(),reactionSet=["❤️","😂","🔥","👍","😮","👏"];
 
 function show(id){$(id)?.classList.remove("hidden")}
 function hide(id){$(id)?.classList.add("hidden")}
-function clean(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function clean(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&","<":"&lt;",">":"&gt;",'"':""","'":"'"}[c]))}
 function initials(name){return (name||"D").slice(0,1).toUpperCase()}
 function normalizeUsername(v){return String(v||"").trim().replace(/^@/,"").toLowerCase()}
 function isValidUsername(u){return /^[a-z0-9_]{3,24}$/.test(u)}
-function errorText(e){console.error(e);return e?.code==="PERMISSION_DENIED"?"Firebase запретил действие. Проверь Rules.":e?.message||"Неизвестная ошибка"}
+function errorText(e){console.error(e);return e?.code==="PERMISSION_DENIED"?"Firebase запретил действие.":e?.message||"Ошибка"}
 function empty(t){return `<div class="empty">${clean(t)}</div>`}
 function toast(t){$("toast").textContent=t;show("toast");clearTimeout(toastTimer);toastTimer=setTimeout(()=>hide("toast"),2400)}
 
-/* JS-ДВИЖОК ТЕМ */
-const DY_THEMES={
- default:{label:"Dydap",cls:"",adminOnly:false},
- metal:{label:"⚙️ Металл",cls:"theme-metal",adminOnly:true},
- blood:{label:"🩸 Кровь",cls:"personal-red-theme",ownerOnly:true}
-};
+const DY_THEMES={default:{label:"Dydap",cls:"",adminOnly:false},metal:{label:"⚙️ Металл",cls:"theme-metal",adminOnly:true},blood:{label:"🩸 Кровь",cls:"personal-red-theme",ownerOnly:true}};
 function dyThemeKey(){return "dydap_theme_"+(me?.uid||"guest")}
-function dyCanUseMetal(){return Boolean(me&&(isOwner||isAdmin))}
-function dyLoadTheme(){try{return localStorage.getItem(dyThemeKey())||""}catch{return ""}}
+function dyLoadTheme(){try{return localStorage.getItem(dyThemeKey())||""}catch{return""}}
 function dySaveTheme(name){try{localStorage.setItem(dyThemeKey(),name)}catch{}}
 function dyRenderThemeSwitcher(active){
  const box=$("themeSwitcher");if(!box)return;box.innerHTML="";
  Object.entries(DY_THEMES).forEach(([id,cfg])=>{
   if(cfg.ownerOnly&&!isOwner)return;
-  if(cfg.adminOnly&&!dyCanUseMetal())return;
-  const b=document.createElement("button");b.type="button";
-  b.className=id===active?"primary":"secondary";
-  b.style.fontSize="12px";b.style.padding="9px 11px";b.textContent=cfg.label;
-  b.addEventListener("click",()=>dyApplyTheme(id,true));
-  box.appendChild(b);
+  const b=document.createElement("button");b.type="button";b.className=id===active?"primary":"secondary";b.style.fontSize="12px";b.style.padding="9px 11px";b.textContent=cfg.label;b.addEventListener("click",()=>dyApplyTheme(id,true));box.appendChild(b);
  });
 }
 function dyApplyTheme(name,notify=false){
  let chosen=DY_THEMES[name]?name:(isOwner?"blood":"default");
  if(DY_THEMES[chosen].ownerOnly&&!isOwner)chosen="default";
- if(DY_THEMES[chosen].adminOnly&&!dyCanUseMetal())chosen="default";
  const root=document.documentElement;
  Object.values(DY_THEMES).forEach(t=>{if(t.cls)root.classList.remove(t.cls)});
  if(DY_THEMES[chosen].cls)root.classList.add(DY_THEMES[chosen].cls);
@@ -444,29 +360,24 @@ function upsertSavedAccount(entry){
 }
 function removeSavedAccount(uid){saveAccountsList(loadSavedAccounts().filter(a=>a.uid!==uid));renderSavedAccounts()}
 function renderSavedAccounts(){
- const box=$("savedAccountsList");if(!box)return;
- const list=loadSavedAccounts();
- if(!list.length){box.innerHTML=empty("Сохранённых аккаунтов пока нет.");return}
+ const box=$("savedAccountsList");if(!box)return;const list=loadSavedAccounts();
+ if(!list.length){box.innerHTML=empty("Нет аккаунтов");return}
  box.innerHTML="";
  list.forEach(acc=>{
   const isCurrent=me?.uid===acc.uid,el=document.createElement("div");el.className="item";
-  el.innerHTML=`<div class="user"><div class="avatar accAv"></div><div><b>${clean(acc.nickname||acc.email)}</b><div class="muted">${acc.username?"@"+clean(acc.username)+" · ":""}${clean(acc.email)}${isCurrent?" · активен":""}</div></div></div><div class="row">${isCurrent?'<span class="muted">Текущий</span>':'<button class="small switchBtn">Войти</button>'}<button class="danger delAccBtn">✕</button></div>`;
+  el.innerHTML=`<div class="user"><div class="avatar accAv"></div><div><b>${clean(acc.nickname||acc.email)}</b><div class="muted">${acc.username?"@"+clean(acc.username)+" · ":""}${clean(acc.email)}${isCurrent?" · актив":" "}</div></div></div><div class="row">${isCurrent?'<span class="muted">Текущий</span>':'<button class="small switchBtn">Войти</button>'}<button class="danger delAccBtn">✕</button></div>`;
   renderAvatar(el.querySelector(".accAv"),acc,acc.nickname||acc.email);
   const sw=el.querySelector(".switchBtn");if(sw)sw.onclick=()=>switchToAccount(acc);
-  el.querySelector(".delAccBtn").onclick=()=>removeSavedAccount(acc.uid);
-  box.appendChild(el);
+  el.querySelector(".delAccBtn").onclick=()=>removeSavedAccount(acc.uid);box.appendChild(el);
  });
 }
 async function switchToAccount(acc){
  if(!acc?.email)return;
- if(acc.password){
-  try{await setOffline();await signOut(auth);await signInWithEmailAndPassword(auth,acc.email,acc.password);toast("Переключено на "+(acc.nickname||acc.email))}
-  catch{$("email").value=acc.email;$("password").value="";hide("messenger");show("auth");toast("Введи пароль для входа.")}
- }else{$("email").value=acc.email;$("password").value="";await setOffline();await signOut(auth);toast("Email подставлен — введи пароль.")}
+ try{await setOffline();await signOut(auth);await signInWithEmailAndPassword(auth,acc.email,acc.password);toast("Аккаунт: "+(acc.nickname||acc.email))}
+ catch{$("email").value=acc.email;$("password").value="";hide("messenger");show("auth");toast("Введи пароль")}
 }
 function renderAvatar(el,u,fallback="D"){
- if(!el)return;
- const name=u?.nickname||fallback;
+ if(!el)return;const name=u?.nickname||fallback;
  if(u?.avatar&&typeof u.avatar==="string"&&u.avatar.startsWith("data:image/"))el.innerHTML=`<img src="${u.avatar}" alt="${clean(name)}">`;
  else el.textContent=initials(name);
 }
@@ -477,15 +388,13 @@ async function getUserCached(uid,force=false){
 }
 function stopPresenceListeners(){
  [stopConnection,stopFriendPresence,stopProfilePresence].forEach(fn=>{if(fn)fn()});
- stopConnection=stopFriendPresence=stopProfilePresence=null;
- presenceStops.forEach(fn=>fn());presenceStops.clear();
+ stopConnection=stopFriendPresence=stopProfilePresence=null;presenceStops.forEach(fn=>fn());presenceStops.clear();
 }
 function stopAll(){
  [stopMessages,stopChats,stopAdminList].forEach(fn=>{if(fn)fn()});
- stopMessages=stopChats=stopAdminList=null;
- stopPresenceListeners();clearTimeout(typingTimer);stopRecording(false);cleanupCall(false);
+ stopMessages=stopChats=stopAdminList=null;stopPresenceListeners();clearTimeout(typingTimer);stopRecording(false);cleanupCall(false);
 }
-function hideMainSections(){["chatsTab","searchTab","profile","chat","adminPanel","settings","profileEditor"].forEach(hide)}
+function hideMainSections(){["chatsTab","searchTab","nftTab","profile","chat","adminPanel","settings","profileEditor"].forEach(hide)}
 async function setOffline(){if(!me)return;try{await update(ref(db,"status/"+me.uid),{state:"offline",lastChanged:Date.now(),typingTo:null})}catch{}}
 function setupPresence(){
  if(!me)return;const statusRef=ref(db,"status/"+me.uid);
@@ -494,7 +403,7 @@ function setupPresence(){
   try{await onDisconnect(statusRef).update({state:"offline",lastChanged:serverTimestamp(),typingTo:null});await update(statusRef,{state:"online",lastChanged:Date.now()});$("status").textContent="● В сети"}catch{}
  });
 }
-function formatLastSeen(v){if(!v)return "Время посещения неизвестно";const d=new Date(v);return Number.isNaN(d.getTime())?"Время посещения неизвестно":"Был(а) в сети: "+d.toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}
+function formatLastSeen(v){if(!v)return "Был давно";const d=new Date(v);return Number.isNaN(d.getTime())?"Был давно":"Был(а) в сети: "+d.toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}
 function listenPresence(uid,targetId){
  const target=$(targetId);if(!target)return null;
  return onValue(ref(db,"status/"+uid),snap=>{
@@ -505,146 +414,199 @@ function listenPresence(uid,targetId){
 }
 async function claimUsername(uname,uid,oldUname=""){
  const uRef=ref(db,"usernames/"+uname),snap=await get(uRef);
- if(snap.exists()&&snap.val()!==uid)throw new Error("Этот @username уже занят.");
+ if(snap.exists()&&snap.val()!==uid)throw new Error("Username занят");
  await set(uRef,uid);
  if(oldUname&&oldUname!==uname){const o=await get(ref(db,"usernames/"+oldUname));if(o.val()===uid)await set(ref(db,"usernames/"+oldUname),null)}
 }
-let pendingAuthPass="";
+let pendingAuthConfig={};
 $("register").onclick=async()=>{
  const email=$("email").value.trim(),password=$("password").value,nickname=$("nickname").value.trim(),uname=normalizeUsername($("username").value);
- if(!email||!password||!nickname){$("authError").textContent="Заполни почту, пароль и никнейм.";return}
- if(uname&&!isValidUsername(uname)){$("authError").textContent="Username: 3–24 символа (a-z, 0-9, _).";return}
- try{pendingProfile={nickname:nickname.slice(0,40),username:uname};pendingAuthPass=$("rememberAccount").checked?password:"";await createUserWithEmailAndPassword(auth,email,password)}
- catch(e){$("authError").textContent=errorText(e);pendingProfile=null;pendingAuthPass=""}
+ if(!email||!password||!nickname){$("authError").textContent="Заполни почту, пароль и никнейм";return}
+ if(uname&&!isValidUsername(uname)){$("authError").textContent="Имя: 3-24 символа";return}
+ try{pendingAuthConfig={nickname:nickname.slice(0,40),username:uname,pw:$("rememberAccount").checked?password:""};await createUserWithEmailAndPassword(auth,email,password)}
+ catch(e){$("authError").textContent=errorText(e);pendingAuthConfig={}}
 };
 $("login").onclick=async()=>{
  const email=$("email").value.trim(),password=$("password").value;
- try{$("authError").textContent="Выполняется вход...";pendingAuthPass=$("rememberAccount").checked?password:"";await signInWithEmailAndPassword(auth,email,password)}
- catch(e){$("authError").textContent=errorText(e);pendingAuthPass=""}
+ try{$("authError").textContent="Вход...";pendingAuthConfig={pw:$("rememberAccount").checked?password:""};await signInWithEmailAndPassword(auth,email,password)}
+ catch(e){$("authError").textContent=errorText(e)}
 };
-$("settingsLogout").onclick=async()=>{if(!confirm("Выйти из аккаунта?"))return;await setOffline();await signOut(auth)};
+$("settingsLogout").onclick=async()=>{if(!confirm("Выйти?"))return;await setOffline();await signOut(auth)};
 $("addAccountBtn").onclick=async()=>{$("email").value="";$("password").value="";$("nickname").value="";$("username").value="";$("authError").textContent="";await setOffline();await signOut(auth)};
 
 onAuthStateChanged(auth,async user=>{
  stopAll();
- if(!user){me=null;myProfile=null;isOwner=false;isAdmin=false;usersCache.clear();dyApplyTheme("default");hide("adminEntry");hide("adminPanel");hide("messenger");show("auth");$("status").textContent="Не авторизован";return}
- me=user;isOwner=user.uid===OWNER_UID;isAdmin=isOwner;dyApplyTheme(dyLoadTheme());
+ if(!user){me=null;myProfile=null;isOwner=false;usersCache.clear();dyApplyTheme("default");hide("adminEntry");hide("adminPanel");hide("messenger");show("auth");$("status").textContent="Не в сети";return}
+ me=user;isOwner=user.uid===OWNER_UID;dyApplyTheme(dyLoadTheme());
  try{
   const profileRef=ref(db,"users/"+me.uid);let snap=await get(profileRef);
   if(!snap.exists()){
-   const nick=(pendingProfile?.nickname||user.email?.split("@")[0]||"Пользователь").slice(0,40),uname=pendingProfile?.username||"";
+   const nick=(pendingAuthConfig.nickname||user.email?.split("@")[0]||"User").slice(0,40),uname=pendingAuthConfig.username||"";
    const data={uid:me.uid,nickname:nick,username:uname,createdAt:Date.now()};
    await set(profileRef,data);
    if(uname){try{await claimUsername(uname,me.uid)}catch{data.username="";await set(profileRef,data)}}
    snap=await get(profileRef);
   }
-  pendingProfile=null;myProfile=snap.val();usersCache.set(me.uid,myProfile);syncMyHeader();
-  upsertSavedAccount({uid:me.uid,email:user.email||"",nickname:myProfile.nickname,username:myProfile.username||"",avatar:myProfile.avatar||"",...(pendingAuthPass?{password:pendingAuthPass}:{})});
-  pendingAuthPass="";$("status").textContent="● В сети";show("messenger");hide("auth");setupPresence();loadChats();await initAdminPanel();
+  myProfile=snap.val();usersCache.set(me.uid,myProfile);syncMyHeader();
+  upsertSavedAccount({uid:me.uid,email:user.email||"",nickname:myProfile.nickname,username:myProfile.username||"",avatar:myProfile.avatar||"",...(pendingAuthConfig.pw?{password:pendingAuthConfig.pw}:{})});
+  pendingAuthConfig={};$("status").textContent="● В сети";show("messenger");hide("auth");setupPresence();loadChats();listenWallet();initAdminPanel();renderNftShop();
  }catch(e){$("authError").textContent=errorText(e)}
 });
 
 function syncMyHeader(){
- $("myName").textContent=myProfile.nickname;$("myUsername").textContent=myProfile.username?"@"+myProfile.username:"username не задан";
+ $("myName").textContent=myProfile.nickname;$("myUsername").textContent=myProfile.username?"@"+myProfile.username:"username нет";
  renderAvatar($("myAvatar"),myProfile,myProfile.nickname);
- $("editorCurrentNick").textContent=myProfile.nickname;$("editorCurrentUser").textContent=myProfile.username?"@"+myProfile.username:"username не задан";
+ $("editorCurrentNick").textContent=myProfile.nickname;$("editorCurrentUser").textContent=myProfile.username?"@"+myProfile.username:"username нет";
  renderAvatar($("editorAvatar"),myProfile,myProfile.nickname);
 }
 $("saveNickname").onclick=async()=>{
- const nick=$("newNickname").value.trim();if(!nick||nick.length>40){toast("Никнейм: 1–40 символов.");return}
- try{const updated={...myProfile,nickname:nick};await set(ref(db,"users/"+me.uid),updated);myProfile=updated;usersCache.set(me.uid,updated);syncMyHeader();upsertSavedAccount({uid:me.uid,email:me.email||"",nickname:nick,username:myProfile.username||"",avatar:myProfile.avatar||""});$("newNickname").value="";toast("Никнейм обновлён!")}catch(e){toast(errorText(e))}
+ const nick=$("newNickname").value.trim();if(!nick||nick.length>40){toast("1-40 символов");return}
+ try{const updated={...myProfile,nickname:nick};await set(ref(db,"users/"+me.uid),updated);myProfile=updated;usersCache.set(me.uid,updated);syncMyHeader();upsertSavedAccount({uid:me.uid,email:me.email||"",nickname:nick});$("newNickname").value="";toast("Ник обновлен!")}catch(e){toast(errorText(e))}
 };
 $("saveUsername").onclick=async()=>{
- const uname=normalizeUsername($("newUsername").value);if(!isValidUsername(uname)){toast("Username: 3–24 символа (a-z, 0-9, _).");return}
- try{await claimUsername(uname,me.uid,myProfile.username||"");const updated={...myProfile,username:uname};await set(ref(db,"users/"+me.uid),updated);myProfile=updated;usersCache.set(me.uid,updated);syncMyHeader();upsertSavedAccount({uid:me.uid,email:me.email||"",nickname:myProfile.nickname,username:uname,avatar:myProfile.avatar||""});$("newUsername").value="";toast("Username @"+uname+" сохранён!")}catch(e){toast(errorText(e))}
+ const uname=normalizeUsername($("newUsername").value);if(!isValidUsername(uname)){toast("3-24 символа (a-z, 0-9, _)");return}
+ try{await claimUsername(uname,me.uid,myProfile.username||"");const updated={...myProfile,username:uname};await set(ref(db,"users/"+me.uid),updated);myProfile=updated;usersCache.set(me.uid,updated);syncMyHeader();upsertSavedAccount({uid:me.uid,email:me.email||"",username:uname});$("newUsername").value="";toast("Username @"+uname+" сохранен")}catch(e){toast(errorText(e))}
 };
 function compressAvatar(file){
  return new Promise((resolve,reject)=>{
-  const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const s=160,c=document.createElement("canvas");c.width=s;c.height=s;const ctx=c.getContext("2d"),m=Math.min(img.width,img.height);ctx.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,s,s);const out=c.toDataURL("image/jpeg",.72);out.length>175000?reject(new Error("Фото слишком тяжёлое.")):resolve(out)};img.onerror=()=>reject(new Error("Ошибка изображения."));img.src=r.result};r.onerror=()=>reject(new Error("Ошибка чтения."));r.readAsDataURL(file);
+  const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const s=160,c=document.createElement("canvas");c.width=s;c.height=s;const ctx=c.getContext("2d"),m=Math.min(img.width,img.height);ctx.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,s,s);const out=c.toDataURL("image/jpeg",.72);out.length>175000?reject(new Error("Слишком тяжелый файл")):resolve(out)};img.onerror=()=>reject(new Error("Ошибка картинки"));img.src=r.result};r.onerror=()=>reject(new Error("Ошибка чтения"));r.readAsDataURL(file)
  });
 }
 $("avatarInput").onchange=async e=>{
  const file=e.target.files?.[0];if(!file||!me||!myProfile)return;
- try{const avatar=await compressAvatar(file);const updated={...myProfile,avatar};await set(ref(db,"users/"+me.uid),updated);myProfile=updated;usersCache.set(me.uid,updated);syncMyHeader();upsertSavedAccount({uid:me.uid,email:me.email||"",nickname:myProfile.nickname,username:myProfile.username||"",avatar});toast("Аватарка обновлена!")}catch(err){toast(errorText(err))}finally{e.target.value=""}
+ try{const avatar=await compressAvatar(file);const updated={...myProfile,avatar};await set(ref(db,"users/"+me.uid),updated);myProfile=updated;usersCache.set(me.uid,updated);syncMyHeader();upsertSavedAccount({uid:me.uid,avatar});toast("Аватар обновлен")}catch(err){toast(errorText(err))}finally{e.target.value=""}
 };
 $("removeAvatar").onclick=async()=>{
  if(!me||!myProfile)return;
- try{const updated={...myProfile};delete updated.avatar;await set(ref(db,"users/"+me.uid),updated);myProfile=updated;usersCache.set(me.uid,updated);syncMyHeader();upsertSavedAccount({uid:me.uid,email:me.email||"",nickname:myProfile.nickname,username:myProfile.username||"",avatar:""});toast("Аватарка удалена.")}catch(e){toast(errorText(e))}
+ try{const updated={...myProfile};delete updated.avatar;await set(ref(db,"users/"+me.uid),updated);myProfile=updated;usersCache.set(me.uid,updated);syncMyHeader();upsertSavedAccount({uid:me.uid,avatar:""});toast("Аватар удален")}catch(e){toast(errorText(e))}
 };
 
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
-function switchTab(tab){hideMainSections();show("mainTabs");document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));show(tab+"Tab");if(stopMessages){stopMessages();stopMessages=null}}
-$("settingsOpen").onclick=()=>{hideMainSections();hide("mainTabs");renderSavedAccounts();dyRenderThemeSwitcher(dyLoadTheme());show("settings")};
-$("settingsBack").onclick=()=>{hide("settings");show("mainTabs");switchTab("chats")};
-$("profileEditorOpen").onclick=()=>{hideMainSections();hide("mainTabs");$("newNickname").value=myProfile?.nickname||"";$("newUsername").value=myProfile?.username||"";syncMyHeader();show("profileEditor")};
-$("profileEditorBack").onclick=()=>{hide("profileEditor");renderSavedAccounts();show("settings")};
+function switchTab(tab){
+ hideMainSections();document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+ show(tab+"Tab");if(stopMessages){stopMessages();stopMessages=null}
+}
+function hideMainSections(){["chatsTab","searchTab","nftTab","profile","chat","adminPanel","settings","profileEditor"].forEach(hide)}
 $("settingsProfile").onclick=()=>openProfile(me.uid,$("myName").textContent,"settings");
 $("openFriendProfile").onclick=()=>openProfile(friend,friendNickname,"chat");
 $("peerProfileTrigger").onclick=()=>openProfile(friend,friendNickname,"chat");
-$("profileBack").onclick=()=>{hide("profile");if(profileReturn==="chat"){show("chat");animateChatOpen()}else if(profileReturn==="adminPanel"){show("adminPanel");hide("mainTabs")}else if(profileReturn==="settings"){show("settings");hide("mainTabs")}else{show("mainTabs");show(profileReturn+"Tab")}};
-
-function animateChatOpen(){
- const el=$("chat");
- if(!el)return;
- el.classList.remove("chat-enter");
- void el.offsetWidth;
- el.classList.add("chat-enter");
-}
+$("profileBack").onclick=()=>{hide("profile");if(profileReturn==="chat")show("chat");else if(profileReturn==="adminPanel")show("adminPanel");else show(profileReturn+"Tab")};
+$("profileEditorOpen").onclick=()=>{hideMainSections();$("newNickname").value=myProfile?.nickname||"";$("newUsername").value=myProfile?.username||"";syncMyHeader();show("profileEditor")};
+$("profileEditorBack").onclick=()=>{hide("profileEditor");show("settingsTab")};
 
 async function openProfile(uid,nickname,backTo="chats"){
- if(!me||!uid)return;profileReturn=backTo;hideMainSections();hide("mainTabs");show("profile");
- $("profileName").textContent=nickname||"Пользователь";$("profileAvatar").textContent=initials(nickname);$("profileUsername").textContent="";$("profileUid").textContent="UID: "+uid;$("profileBadges").innerHTML="";$("profileInfo").textContent="Загрузка профиля...";$("profileActions").innerHTML="";$("profilePresence").textContent="";
+ if(!me||!uid)return;profileReturn=backTo;hideMainSections();show("profile");
+ $("profileName").textContent=nickname||"User";$("profileAvatar").textContent=initials(nickname);$("profileUsername").textContent="";$("profileUid").textContent="UID: "+uid;$("profileBadges").innerHTML="";$("profileInfo").textContent="Loading...";$("ownerControlsProfile").innerHTML="";$("profilePresence").textContent="";
  if(stopProfilePresence){stopProfilePresence();stopProfilePresence=null}
  if(uid!==me.uid)stopProfilePresence=listenPresence(uid,"profilePresence");
  try{
-  const [u,adminSnap,scamSnap,ownerBadgeSnap]=await Promise.all([getUserCached(uid,true),get(ref(db,"admins/"+uid)),get(ref(db,"scamLabels/"+uid)),get(ref(db,"ownerBadgeVisible"))]);
-  if(!u)throw new Error("Пользователь не найден.");
-  $("profileName").textContent=u.nickname||nickname||"Пользователь";$("profileUsername").textContent=u.username?"@"+u.username:"";renderAvatar($("profileAvatar"),u,u.nickname||nickname);
+  const [u,adminSnap,scamSnap]=await Promise.all([getUserCached(uid,true),get(ref(db,"admins/"+uid)),get(ref(db,"scamLabels/"+uid))]);
+  if(!u)throw new Error("Пользователь не найден");
+  $("profileName").textContent=u.nickname||nickname||"User";$("profileUsername").textContent=u.username?"@"+u.username:"";renderAvatar($("profileAvatar"),u,u.nickname||nickname);
   $("profileInfo").textContent="В Dydap с "+new Date(u.createdAt||Date.now()).toLocaleDateString("ru-RU");
-  const isTargetOwner=uid===OWNER_UID,isTargetAdmin=adminSnap.val()===true,isScam=scamSnap.val()===true,ownerVisible=ownerBadgeSnap.val()!==false;
+  const isTargetOwner=uid===OWNER_UID,isScam=scamSnap.val()===true;
   const badges=$("profileBadges");
   if(isScam)badges.innerHTML+='<span class="badge badge-scam">SCAM</span>';
-  if(isTargetAdmin)badges.innerHTML+='<span class="badge badge-admin">ADMINS</span>';
-  if(isTargetOwner&&ownerVisible)badges.innerHTML+='<span class="badge badge-owner">OWNER</span>';
-  if(!badges.innerHTML)badges.innerHTML='<span class="muted">Особых меток нет</span>';
-  const actions=$("profileActions");
-  if(uid===me.uid){const b=document.createElement("button");b.className="primary";b.textContent="Редактор профиля";b.onclick=()=>$("profileEditorOpen").click();actions.appendChild(b)}
-  else{const b=document.createElement("button");b.className="primary";b.textContent="Написать сообщение";b.onclick=()=>openChat(uid,u.nickname||"Пользователь");actions.appendChild(b)}
-  if(isOwner&&!isScam){const b=document.createElement("button");b.className="danger";b.textContent="Поставить SCAM навсегда";b.onclick=()=>markScam(uid);actions.appendChild(b)}
-  if(isOwner&&isTargetAdmin){const b=document.createElement("button");b.className="danger";b.textContent="Снять ADMINS";b.onclick=()=>removeAdmin(uid);actions.appendChild(b)}
-  if(isOwner&&isTargetOwner){const b=document.createElement("button");b.className="secondary";b.textContent=ownerVisible?"Скрыть метку OWNER":"Показать метку OWNER";b.onclick=toggleOwnerBadge;actions.appendChild(b)}
+  if(isTargetOwner)badges.innerHTML+='<span class="badge badge-owner">OWNER</span>';
+  if(!badges.innerHTML)badges.innerHTML='<span class="muted">Меток нет</span>';
+  renderUserNftList(uid);
  }catch(e){$("profileInfo").textContent=errorText(e)}
 }
-async function markScam(uid){if(!isOwner)return;if(!confirm("Поставить SCAM навсегда?"))return;try{await set(ref(db,"scamLabels/"+uid),true);toast("SCAM установлен.");openProfile(uid,$("profileName").textContent,profileReturn)}catch(e){toast(errorText(e))}}
-async function toggleOwnerBadge(){if(!isOwner)return;try{const r=ref(db,"ownerBadgeVisible"),s=await get(r);await set(r,s.val()===false?true:false);toast("Метка OWNER обновлена.");openProfile(OWNER_UID,$("myName").textContent,profileReturn)}catch(e){toast(errorText(e))}}
-$("toggleOwnerBadge").onclick=toggleOwnerBadge;
+
+function listenWallet(){
+ onValue(ref(db,"wallets/"+me.uid+"/balance"),s=>{
+  const val=s.exists()?s.val():0;$("myStars").textContent=clean(val);
+ });
+}
+
+function renderCoinAudio(hz=660,type="sine"){
+ try{
+  const ctx=new(window.AudioContext||window.webkitAudioContext)();
+  const osc=ctx.createOscillator();const gain=ctx.createGain();
+  osc.type=type;osc.frequency.setValueAtTime(hz,ctx.currentTime);
+  gain.gain.setValueAtTime(.15,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+0.25);
+  osc.connect(gain);gain.connect(ctx.destination);
+  osc.start();osc.stop(ctx.currentTime+0.25);
+ }catch{}
+}
+
+function renderAudioRing(){
+ try{
+  const ctx=new(window.AudioContext||window.webkitAudioContext)();
+  for(let i=0;i<4;i++){
+   const osc=ctx.createOscillator();const gain=ctx.createGain();
+   osc.type="triangle";osc.frequency.setValueAtTime(500+i*100,ctx.currentTime+i*0.4);
+   gain.gain.setValueAtTime(.12,ctx.currentTime+i*0.4);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*0.4+0.35);
+   osc.connect(gain);gain.connect(ctx.destination);
+   osc.start(ctx.currentTime+i*0.4);osc.stop(ctx.currentTime+i*0.4+0.35);
+  }
+ }catch{}
+}
+
+function renderAudioHangup(){
+ try{
+  const ctx=new(window.AudioContext||window.webkitAudioContext)();
+  const osc=ctx.createOscillator();const gain=ctx.createGain();
+  osc.type="sawtooth";osc.frequency.setValueAtTime(320,ctx.currentTime);osc.frequency.linearRampToValueAtTime(160,ctx.currentTime+0.3);
+  gain.gain.setValueAtTime(.1,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+0.3);
+  osc.connect(gain);gain.connect(ctx.destination);
+  osc.start();osc.stop(ctx.currentTime+0.3);
+ }catch{}
+}
+
+function renderNftShop(){
+ const shopEl=$("nftGrid");if(!shopEl)return;shopEl.innerHTML="";
+ nfts.forEach(item=>{
+  const div=document.createElement("div");div.className="nft-card";
+  div.innerHTML=`<span class="nft-icon">${clean(item.icon)}</span><b>${clean(item.name)}</b><p class="muted">${item.price} ⭐</p><button class="small" id="buy_${item.id}">Купить</button>`;
+  shopEl.appendChild(div);
+  div.querySelector("#buy_"+item.id).onclick=()=>buyNftItem(item);
+ });
+}
+
+async function buyNftItem(item){
+ if(!me)return;
+ try{
+  const snap=await get(ref(db,"wallets/"+me.uid+"/balance"));
+  const balance=snap.exists()?snap.val():0;
+  if(balance<item.price){toast("Мало звезд!");return}
+  await update(ref(db),{["wallets/"+me.uid+"/balance"]:balance-item.price,["users_nfts/"+me.uid+"/"+item.id]:true});
+  renderCoinAudio(880,"square");
+  toast("Куплено: "+item.name+"!");
+ }catch(e){toast(errorText(e))}
+}
+
+async function renderUserNftList(uid){
+ const c=$("ownerControlsProfile");if(!c)return;c.innerHTML="";
+ const snap=await get(ref(db,"users_nfts/"+uid));
+ if(!snap.exists()){c.innerHTML='<p class="muted">NFT предметов пока нет.</p>';return}
+ const keys=Object.keys(snap.val());
+ c.innerHTML=`<div class="nft-grid">${nfts.filter(i=>keys.includes(i.id)).map(i=>`<div class="nft-card"><span class="nft-icon">${clean(i.icon)}</span><b>${clean(i.name)}</b></div>`).join("")}</div>`;
+}
 
 function loadChats(){
  if(stopChats){stopChats();stopChats=null}
  stopChats=onValue(ref(db,"chats"),async snap=>{
   const list=$("chatsList");list.innerHTML="";
-  if(!snap.exists()){list.innerHTML=empty("Пока нет диалогов. Перейди в «Поиск» и нажми на человека.");return}
+  if(!snap.exists()){list.innerHTML=empty("Диалогов еще нет. Перейди в поиск!");return}
   const peers=[];
   snap.forEach(ch=>{
-   const val=ch.val();
-   const members=val?.members||{};
-   if(members[me.uid]===true){
-    const otherUid=Object.keys(members).find(id=>id!==me.uid);
-    if(otherUid)peers.push({chatId:ch.key,uid:otherUid,updatedAt:val.updatedAt||val.createdAt||0});
+   const val=ch.val();if(val?.members?.[me.uid]===true){
+    const uid=Object.keys(val.members).find(id=>id!==me.uid);
+    if(uid)peers.push({chatId:ch.key,uid,updatedAt:val.updatedAt||0});
    }
   });
   peers.sort((a,b)=>b.updatedAt-a.updatedAt);
-  if(!peers.length){list.innerHTML=empty("Пока нет диалогов. Перейди в «Поиск» и нажми на человека.");return}
+  if(!peers.length){list.innerHTML=empty("Диалогов еще нет. Перейди в поиск!");return}
   for(const p of peers){
    const u=await getUserCached(p.uid);if(!u)continue;
    const el=document.createElement("div");el.className="item clickable";
-   el.innerHTML=`<div class="user"><div class="avatar chatAv"></div><div><b>${clean(u.nickname)}</b>${u.username?` <span class="muted">@${clean(u.username)}</span>`:""}<div class="presenceText chatStatus">Проверка статуса...</div></div></div><span class="muted">›</span>`;
+   el.innerHTML=`<div class="user"><div class="avatar chatAv"></div><div><b>${clean(u.nickname)}</b>${u.username?` <span class="muted">@${clean(u.username)}</span>`:""}<div class="presenceText chatStatus">Проверка...</div></div></div><span class="muted">›</span>`;
    renderAvatar(el.querySelector(".chatAv"),u,u.nickname);
-   el.onclick=()=>openChat(p.uid,u.nickname);
-   list.appendChild(el);
-   const statusEl=el.querySelector(".chatStatus");
+   el.onclick=()=>openChat(p.uid,u.nickname);list.appendChild(el);
+   const st=el.querySelector(".chatStatus");
    if(presenceStops.has(p.uid))presenceStops.get(p.uid)();
-   presenceStops.set(p.uid,onValue(ref(db,"status/"+p.uid),s=>{const v=s.val();statusEl.innerHTML=v?.state==="online"?'<span class="onlineDot"></span>В сети':'<span class="offlineDot"></span>'+clean(formatLastSeen(v?.lastChanged))}));
+   presenceStops.set(p.uid,onValue(ref(db,"status/"+p.uid),s=>{const v=s.val();st.innerHTML=v?.state==="online"?'<span class="onlineDot"></span>В сети':'<span class="offlineDot"></span>'+clean(formatLastSeen(v?.lastChanged))}));
   }
  });
 }
@@ -658,8 +620,7 @@ $("searchInput").oninput=async()=>{
    const el=document.createElement("div");el.className="item clickable";
    el.innerHTML=`<div class="user"><div class="avatar srAv"></div><div><b>${clean(u.nickname)}</b>${u.username?`<div class="muted">@${clean(u.username)}</div>`:""}</div></div><span class="muted">Написать ›</span>`;
    renderAvatar(el.querySelector(".srAv"),u,u.nickname);
-   el.onclick=()=>openChat(u.uid,u.nickname);
-   res.appendChild(el);
+   el.onclick=()=>openChat(u.uid,u.nickname);res.appendChild(el);
   }
  });
 };
@@ -672,7 +633,7 @@ async function openChat(uid,nickname){
  if(stopMessages){stopMessages();stopMessages=null}
  if(stopFriendPresence){stopFriendPresence();stopFriendPresence=null}
  stopFriendPresence=listenPresence(uid,"friendPresence");
- hideMainSections();hide("mainTabs");show("chat");animateChatOpen();
+ hideMainSections();show("chat");
  await ensureChatMembers(chatId,uid);
  listenIncomingCall(chatId);
  stopMessages=onValue(ref(db,"chatMessages/"+chatId),s=>renderMessages(s),e=>$("chatError").textContent=errorText(e));
@@ -702,10 +663,10 @@ function renderMessages(snap){
  requestAnimationFrame(()=>{if(box.dataset.renderId!==String(renderId))return;box.scrollTop=wasAtBottom?box.scrollHeight:oldTop;box.dataset.initialized="true"});
  markIncomingAsRead(entries);
 }
-function setReply(id,m){replyTarget={id,text:m.type==="voice"?"🎤 Голосовое сообщение":m.text,nickname:m.nickname||"Пользователь"};$("replyPreview").textContent="Ответ на "+replyTarget.nickname+": "+replyTarget.text;show("replyBar");$("messageInput").focus()}
+function setReply(id,m){replyTarget={id,text:m.type==="voice"?"Голосовое":m.text,nickname:m.nickname||"Пользователь"};$("replyPreview").textContent="Ответ на: "+replyTarget.text;show("replyBar");$("messageInput").focus()}
 function clearReply(){replyTarget=null;hide("replyBar");$("replyPreview").textContent=""}
 $("cancelReply").onclick=clearReply;
-async function chooseReaction(id){const c=prompt("Выбери реакцию: "+reactionSet.join(" "));if(!c||!reactionSet.includes(c.trim()))return;await setReaction(id,c.trim())}
+async function chooseReaction(id){const c=prompt("Реакция: "+reactionSet.join(" "));if(!c||!reactionSet.includes(c.trim()))return;await setReaction(id,c.trim())}
 async function setReaction(id,emoji){const r=ref(db,`chatMessages/${chatId}/${id}/reactions/${me.uid}`);const s=await get(r);await set(r,s.val()===emoji?null:emoji)}
 function buildStickerPanel(){const p=$("stickerPanel");p.innerHTML="";stickers.forEach(e=>{const b=document.createElement("button");b.className="stickerChoice";b.textContent=e;b.onclick=()=>sendSticker(e);p.appendChild(b)})}
 buildStickerPanel();$("stickerToggle").onclick=()=>$("stickerPanel").classList.toggle("hidden");
@@ -716,187 +677,110 @@ $("voiceBtn").onclick=async()=>{
  const stream=await navigator.mediaDevices.getUserMedia({audio:true});recordChunks=[];recordSec=0;
  recorder=new MediaRecorder(stream);recorder._sendAudio=true;
  recorder.ondataavailable=e=>{if(e.data.size>0)recordChunks.push(e.data)};
- recorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());if(!recorder._sendAudio||!recordChunks.length)return;const blob=new Blob(recordChunks,{type:recorder.mimeType||"audio/webm"});const fr=new FileReader();fr.onload=async()=>{const dataUrl=String(fr.result||"");if(dataUrl.length>640000){toast("Слишком длинное голосовое.");return}const now=Date.now();const data={from:me.uid,nickname:$("myName").textContent,text:"🎤 Голосовое сообщение",type:"voice",audio:dataUrl,createdAt:now,readBy:{[me.uid]:true}};if(replyTarget)data.replyTo={...replyTarget};await push(ref(db,"chatMessages/"+chatId),data);await update(ref(db,"chats/"+chatId),{updatedAt:now}).catch(()=>{});clearReply()};fr.readAsDataURL(blob)};
- recorder.start();$("voiceBtn").classList.add("recording");$("voiceTimer").textContent="Запись: 0с (макс. 25с)";show("voiceTimer");
- recordTimer=setInterval(()=>{recordSec++;$("voiceTimer").textContent=`Запись: ${recordSec}с (макс. 25с)`;if(recordSec>=25)stopRecording(true)},1000);
+ recorder.onstop=async()=>{
+  stream.getTracks().forEach(t=>t.stop());if(!recorder._sendAudio||!recordChunks.length)return;
+  const blob=new Blob(recordChunks,{type:recorder.mimeType||"audio/webm"});const fr=new FileReader();
+  fr.onload=async()=>{
+   const dataUrl=String(fr.result||"");if(dataUrl.length>640000){toast("Слишком длинное");return}
+   const now=Date.now(),data={from:me.uid,nickname:$("myName").textContent,text:"Голосовое",type:"voice",audio:dataUrl,createdAt:now,readBy:{[me.uid]:true}};
+   if(replyTarget)data.replyTo={...replyTarget};await push(ref(db,"chatMessages/"+chatId),data);await update(ref(db,"chats/"+chatId),{updatedAt:now}).catch(()=>{});clearReply()
+  };fr.readAsDataURL(blob);
+ };
+ recorder.start();$("voiceBtn").classList.add("recording");$("voiceTimer").textContent="Запись: 0с";show("voiceTimer");
+ recordTimer=setInterval(()=>{recordSec++;$("voiceTimer").textContent="Запись: "+recordSec+"с";if(recordSec>=25)stopRecording(true)},1000);
 };
 async function clearTyping(){if(!me)return;try{await update(ref(db,"status/"+me.uid),{typingTo:null})}catch{}}
-$("back").onclick=()=>{clearTyping();stopRecording(false);if(stopMessages){stopMessages();stopMessages=null}if(stopFriendPresence){stopFriendPresence();stopFriendPresence=null}if(stopCallSignal){stopCallSignal();stopCallSignal=null}hide("chat");show("mainTabs");show("chatsTab");clearReply()};
+$("back").onclick=()=>{clearTyping();stopRecording(false);if(stopMessages){stopMessages();stopMessages=null}if(stopFriendPresence){stopFriendPresence();stopFriendPresence=null}if(stopCallSignal){stopCallSignal();stopCallSignal=null}hide("chat");show("chatsTab");clearReply()};
 async function sendMessage(){const m=$("messageInput").value.trim();if(!m||!friend||!chatId)return;const now=Date.now();const data={from:me.uid,nickname:$("myName").textContent,text:m,createdAt:now,readBy:{[me.uid]:true}};if(replyTarget)data.replyTo={...replyTarget};await push(ref(db,"chatMessages/"+chatId),data);await update(ref(db,"chats/"+chatId),{updatedAt:now}).catch(()=>{});$("messageInput").value="";clearReply();clearTyping()}
 $("send").onclick=sendMessage;$("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage()});
 $("messageInput").addEventListener("input",async()=>{if(!me||!friend)return;try{await update(ref(db,"status/"+me.uid),{typingTo:friend})}catch{}clearTimeout(typingTimer);typingTimer=setTimeout(clearTyping,2200)});
 
-/* WebRTC ЛОГИКА ЗВОНКОВ */
+/* WebRTC */
 async function ensureChatMembers(targetChatId,otherUid){
- if(!me||!otherUid)return;
- const chatRef=ref(db,"chats/"+targetChatId);
- const snap=await get(chatRef);
- if(!snap.exists()){
-  try{await set(chatRef,{members:{[me.uid]:true,[otherUid]:true},createdAt:Date.now(),updatedAt:Date.now()})}catch{}
- }
+ if(!me||!otherUid)return;const chatRef=ref(db,"chats/"+targetChatId);const snap=await get(chatRef);
+ if(!snap.exists())try{await set(chatRef,{members:{[me.uid]:true,[otherUid]:true},createdAt:Date.now(),updatedAt:Date.now()})}catch{}
 }
-
 function createPeerConnection(targetChatId,remoteRole){
- seenIce=new Set();
- const peer=new RTCPeerConnection(RTC_CONFIG);
+ seenIce=new Set();const peer=new RTCPeerConnection(RTC_CONFIG);
  if(localStream)localStream.getTracks().forEach(t=>peer.addTrack(t,localStream));
- peer.ontrack=e=>{
-  const rv=$("remoteVideo");
-  if(rv&&e.streams?.[0])rv.srcObject=e.streams[0];
- };
- peer.oniceconnectionstatechange=()=>{
-  const el=$("callState");
-  if(el)el.textContent="ICE: "+peer.iceConnectionState;
- };
- peer.onicecandidate=e=>{
-  if(!e.candidate||!me)return;
-  push(ref(db,`calls/${targetChatId}/candidates/${me.uid}`),e.candidate.toJSON()).catch(()=>{});
- };
+ peer.ontrack=e=>{const rv=$("remoteVideo");if(rv&&e.streams?.[0])rv.srcObject=e.streams[0]};
+ peer.oniceconnectionstatechange=()=>{if($("callState"))$("callState").textContent="ICE: "+peer.iceConnectionState};
+ peer.onicecandidate=e=>{if(e.candidate&&me)push(ref(db,`calls/${targetChatId}/candidates/${me.uid}`),e.candidate.toJSON()).catch(()=>{})};
  if(stopIceRemote){stopIceRemote();stopIceRemote=null}
- const unsub=onChildAdded(ref(db,`calls/${targetChatId}/candidates/${remoteRole}`),snap=>{
-  const c=snap.val();
-  if(!c||!pc)return;
-  const key=c.candidate||JSON.stringify(c);
-  if(seenIce.has(key))return;
-  seenIce.add(key);
-  pc.addIceCandidate(new RTCIceCandidate(c)).catch(()=>{});
- });
- stopIceRemote=()=>unsub();
- return peer;
+ const unsub=onChildAdded(ref(db,`calls/${targetChatId}/candidates/${remoteRole}`),snap=>{const c=snap.val();if(!c||!pc)return;const key=c.candidate||JSON.stringify(c);if(seenIce.has(key))return;seenIce.add(key);pc.addIceCandidate(new RTCIceCandidate(c)).catch(()=>{})});
+ stopIceRemote=()=>unsub();return peer;
 }
-
 async function startCall(withVideo){
- if(!me||!friend||!chatId)return;
- if(!navigator.mediaDevices?.getUserMedia||typeof RTCPeerConnection==="undefined"){toast("WebRTC не поддерживается.");return}
+ if(!me||!friend||!chatId)return;if(!navigator.mediaDevices?.getUserMedia||typeof RTCPeerConnection==="undefined"){toast("Не поддерживается");return}
  try{
-  await ensureChatMembers(chatId,friend);
+  await ensureChatMembers(chatId,friend);renderAudioRing();
   localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:withVideo});
-  $("localVideo").srcObject=localStream;
-  $("remoteVideo").srcObject=null;
-  micMuted=false;camOff=!withVideo;
-  $("muteBtn").textContent="🎙 Микрофон";
-  withVideo?show("camBtn"):hide("camBtn");
-  hide("incomingCallActions");show("activeCallActions");
-  $("callTitle").textContent=(withVideo?"📹 Видеозвонок: ":"📞 Звонок: ")+friendNickname;
-  $("callState").textContent="Вызов...";
-  show("callOverlay");
-  activeCallChatId=chatId;
-
-  pc=createPeerConnection(chatId,friend);
-  const offer=await pc.createOffer();
-  await pc.setLocalDescription(offer);
-  await set(ref(db,"calls/"+chatId),{
-   callerUid:me.uid,calleeUid:friend,type:withVideo?"video":"audio",status:"ringing",
-   offer:{type:offer.type,sdp:offer.sdp},updatedAt:Date.now()
-  });
-
+  $("localVideo").srcObject=localStream;$("remoteVideo").srcObject=null;micMuted=false;camOff=!withVideo;
+  withVideo?show("camBtn"):hide("camBtn");hide("incomingCallActions");show("activeCallActions");
+  $("callTitle").textContent=(withVideo?"📹 Видеозвонок: ":"📞 Звонок: ")+friendNickname;$("callState").textContent="Вызов...";show("callOverlay");
+  pc=createPeerConnection(chatId,friend);const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+  await set(ref(db,"calls/"+chatId),{callerUid:me.uid,calleeUid:friend,type:withVideo?"video":"audio",status:"ringing",offer:{type:offer.type,sdp:offer.sdp},updatedAt:Date.now()});
   if(stopCallSignal){stopCallSignal();stopCallSignal=null}
   stopCallSignal=onValue(ref(db,"calls/"+chatId),async snap=>{
    if(!snap.exists()){cleanupCall(false);return}
-   const v=snap.val();
-   if(v.status==="rejected"||v.status==="ended"){cleanupCall(false);toast("Звонок завершён.");return}
-   if(v.answer&&pc&&!pc.currentRemoteDescription){
-    await pc.setRemoteDescription(new RTCSessionDescription(v.answer));
-    $("callState").textContent="В разговоре";
-   }
+   const v=snap.val();if(v.status==="rejected"||v.status==="ended"){cleanupCall(false);toast("Звонок завершен");return}
+   if(v.answer&&pc&&!pc.currentRemoteDescription){await pc.setRemoteDescription(new RTCSessionDescription(v.answer));renderCoinAudio(550,"sine");$("callState").textContent="Разговор"}
   });
- }catch(e){cleanupCall(true);toast("Не удалось начать звонок: "+errorText(e))}
+ }catch(e){cleanupCall(true);toast("Ошибка: "+errorText(e))}
 }
-
 function listenIncomingCall(targetChatId){
  if(stopCallSignal){stopCallSignal();stopCallSignal=null}
  stopCallSignal=onValue(ref(db,"calls/"+targetChatId),snap=>{
-  if(!snap.exists())return;
-  const v=snap.val();
+  if(!snap.exists())return;const v=snap.val();
   if(v.calleeUid===me?.uid&&v.status==="ringing"&&v.offer&&!pc){
-   pendingIncoming={chatId:targetChatId,...v};
-   $("callTitle").textContent=(v.type==="video"?"📹 Входящий видеозвонок":"📞 Входящий звонок");
-   $("callState").textContent="Ответить?";
-   show("incomingCallActions");hide("activeCallActions");
-   show("callOverlay");
+   renderAudioRing();pendingIncoming={chatId:targetChatId,...v};
+   $("callTitle").textContent=v.type==="video"?"📹 Входящий видеокалл":"📞 Входящий звонок";$("callState").textContent="Ответить?";
+   show("incomingCallActions");hide("activeCallActions");show("callOverlay");
   }
  });
 }
-
 $("acceptCallBtn").onclick=async()=>{
- if(!pendingIncoming||!me)return;
- const inc=pendingIncoming;pendingIncoming=null;activeCallChatId=inc.chatId;
+ if(!pendingIncoming||!me)return;const inc=pendingIncoming;pendingIncoming=null;
  try{
-  await ensureChatMembers(inc.chatId,inc.callerUid);
-  const withVideo=inc.type==="video";
+  await ensureChatMembers(inc.chatId,inc.callerUid);const withVideo=inc.type==="video";
   localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:withVideo});
-  $("localVideo").srcObject=localStream;
-  $("remoteVideo").srcObject=null;
-  micMuted=false;camOff=!withVideo;
-  withVideo?show("camBtn"):hide("camBtn");
-  hide("incomingCallActions");show("activeCallActions");
-  $("callState").textContent="Соединение...";
-  pc=createPeerConnection(inc.chatId,inc.callerUid);
-  await pc.setRemoteDescription(new RTCSessionDescription(inc.offer));
-  const ans=await pc.createAnswer();
-  await pc.setLocalDescription(ans);
-  await update(ref(db,"calls/"+inc.chatId),{status:"accepted",answer:{type:ans.type,sdp:ans.sdp}});
-  $("callState").textContent="В разговоре";
- }catch(e){cleanupCall(true);toast("Ошибка ответа: "+errorText(e))}
+  $("localVideo").srcObject=localStream;$("remoteVideo").srcObject=null;micMuted=false;camOff=!withVideo;
+  withVideo?show("camBtn"):hide("camBtn");hide("incomingCallActions");show("activeCallActions");$("callState").textContent="Соединение...";
+  pc=createPeerConnection(inc.chatId,inc.callerUid);await pc.setRemoteDescription(new RTCSessionDescription(inc.offer));
+  const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
+  await update(ref(db,"calls/"+inc.chatId),{status:"accepted",answer:{type:ans.type,sdp:ans.sdp}});$("callState").textContent="Разговор"
+ }catch(e){cleanupCall(true);toast("Ошибка: "+errorText(e))}
 };
-
-$("rejectCallBtn").onclick=async()=>{
- const target=pendingIncoming?.chatId||activeCallChatId;
- if(target)await update(ref(db,"calls/"+target),{status:"rejected"}).catch(()=>{});
- cleanupCall(false);
-};
+$("rejectCallBtn").onclick=async()=>{(pendingIncoming?.chatId)&&update(ref(db,"calls/"+pendingIncoming.chatId),{status:"rejected"}).catch(()=>{});cleanupCall(false)};
 $("hangupBtn").onclick=()=>cleanupCall(true);
-$("muteBtn").onclick=()=>{
- if(!localStream)return;
- micMuted=!micMuted;
- localStream.getAudioTracks().forEach(t=>t.enabled=!micMuted);
- $("muteBtn").textContent=micMuted?"🔇 Выкл":"🎙 Микрофон";
-};
-$("camBtn").onclick=()=>{
- if(!localStream)return;
- camOff=!camOff;
- localStream.getVideoTracks().forEach(t=>t.enabled=!camOff);
- $("camBtn").textContent=camOff?"📷 Выкл":"📷 Камера";
-};
-
+$("muteBtn").onclick=()=>{if(!localStream)return;micMuted=!micMuted;localStream.getAudioTracks().forEach(t=>t.enabled=!micMuted);$("muteBtn").textContent=micMuted?"🔇 Выкл":"🎙 Микрофон"};
+$("camBtn").onclick=()=>{if(!localStream)return;camOff=!camOff;localStream.getVideoTracks().forEach(t=>t.enabled=!camOff);$("camBtn").textContent=camOff?"📷 Выкл":"📷 Камера"};
 function cleanupCall(notifyRemote){
- const target=activeCallChatId||pendingIncoming?.chatId;
- pendingIncoming=null;activeCallChatId=null;seenIce=new Set();
+ renderAudioHangup();pendingIncoming=null;seenIce=new Set();
  if(stopIceRemote){stopIceRemote();stopIceRemote=null}
  if(pc){try{pc.close()}catch{}pc=null}
  if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}
- $("localVideo").srcObject=null;$("remoteVideo").srcObject=null;
- hide("callOverlay");
- if(notifyRemote&&target)remove(ref(db,"calls/"+target)).catch(()=>{});
+ $("localVideo").srcObject=null;$("remoteVideo").srcObject=null;hide("callOverlay");
 }
-
 $("audioCallBtn").onclick=()=>startCall(false);
 $("videoCallBtn").onclick=()=>startCall(true);
 
-/* Админ-панель */
-async function initAdminPanel(){
- isOwner=me.uid===OWNER_UID;isAdmin=isOwner;
- if(!isOwner){try{isAdmin=(await get(ref(db,"admins/"+me.uid))).val()===true}catch{}}
- dyApplyTheme(dyLoadTheme());
- if(isOwner||isAdmin){show("adminEntry");$("adminRole").textContent=isOwner?"Владелец Dydap.":"Администратор Dydap.";if(isOwner){show("ownerControls");updateOwnerButton()}else hide("ownerControls");loadAdminList()}
- else{hide("adminEntry");hide("adminPanel");hide("ownerControls")}
+/* Admin ONLY */
+function initAdminPanel(){
+ isOwner=me.uid===OWNER_UID;
+ if(!isOwner){hide("adminEntry");hide("adminPanel");return}
+ show("adminEntry");show("ownerControls");
 }
-async function updateOwnerButton(){try{const s=await get(ref(db,"ownerBadgeVisible"));$("toggleOwnerBadge").textContent=s.val()===false?"Показать метку OWNER":"Скрыть метку OWNER"}catch{}}
-$("adminOpen").onclick=()=>{if(!isOwner&&!isAdmin)return;hideMainSections();hide("mainTabs");show("adminPanel")};
-$("adminClose").onclick=()=>{hide("adminPanel");show("mainTabs");switchTab("chats")};
-async function loadAdminList(){
- if(stopAdminList){stopAdminList();stopAdminList=null}
- stopAdminList=onValue(ref(db,"admins"),snap=>{
-  const box=$("adminList");box.innerHTML=`<div class="item"><div class="adminMeta"><b>👑 Владелец</b><div class="muted">${OWNER_UID}</div></div><span class="muted">Главный</span></div>`;
-  if(snap.exists())Object.entries(snap.val()).filter(([uid,v])=>v===true&&uid!==OWNER_UID).forEach(([uid])=>{const el=document.createElement("div");el.className="item";el.innerHTML=`<div class="adminMeta"><b>🛡 ADMINS</b><div class="muted">${clean(uid)}</div></div>${isOwner?'<button class="danger">Снять</button>':'<span class="muted">Admin</span>'}`;const b=el.querySelector("button");if(b)b.onclick=()=>removeAdmin(uid);box.appendChild(el)});
- });
-}
-$("addAdmin").onclick=async()=>{const uid=$("newAdminUid").value.trim();if(!uid||uid===OWNER_UID)return;await set(ref(db,"admins/"+uid),true);$("newAdminUid").value="";toast("ADMINS назначен.")};
-async function removeAdmin(uid){if(!isOwner||!confirm("Снять ADMINS?"))return;await set(ref(db,"admins/"+uid),false);toast("Роль снята.")}
-$("adminSearch").oninput=async()=>{
- const q=normalizeUsername($("adminSearch").value),box=$("adminSearchResults");box.innerHTML="";if(q.length<2)return;
- const snap=await get(ref(db,"users"));if(!snap.exists())return;
- snap.forEach(ch=>{const u=ch.val()||{},uid=ch.key;usersCache.set(uid,u);if(uid.toLowerCase().includes(q)||(u.nickname||"").toLowerCase().includes(q)||(u.username||"").toLowerCase().includes(q)){const el=document.createElement("div");el.className="item";el.innerHTML=`<div class="adminMeta"><b>${clean(u.nickname||"Без никнейма")}</b><div class="muted">${clean(uid)}</div></div><button class="small">Профиль</button>`;el.querySelector("button").onclick=()=>openProfile(uid,u.nickname,"adminPanel");box.appendChild(el)}});
+$("adminOpen").onclick=()=>{if(!isOwner)return;hideMainSections();show("adminPanel")};
+$("adminClose").onclick=()=>{hide("adminPanel");show("chatsTab")};
+$("grantStarsBtn").onclick=async()=>{
+ if(!isOwner){toast("Только для владельца");return}
+ const target=$("grantUid").value.trim(),amount=Number($("grantAmount").value);
+ if(!target||!amount||amount<=0)return;
+ try{
+  const refW=ref(db,"wallets/"+target+"/balance");const s=await get(refW);const cur=s.exists()?s.val():0;
+  await set(refW,cur+amount);renderCoinAudio(900,"triangle");toast("Выдано "+amount+" звезд");$("grantUid").value="";$("grantAmount").value=""
+ }catch(e){toast(errorText(e))}
 };
 </script>
 </body>
